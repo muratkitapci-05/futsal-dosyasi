@@ -4625,7 +4625,7 @@
             '<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:after="100"/></w:pPr>' +
             '<w:r><w:rPr><w:b/><w:sz w:val="24"/></w:rPr><w:t>' + xmlEsc(trDate) + '</w:t></w:r></w:p>' +
             '<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:after="40"/></w:pPr>' +
-            '<w:r><w:rPr><w:b/><w:sz w:val="28"/></w:rPr><w:t>' + xmlEsc('YILDIZ ERKEK FUTSAL') + '</w:t></w:r></w:p>' +
+            '<w:r><w:rPr><w:b/><w:sz w:val="28"/></w:rPr><w:t>' + xmlEsc(root.activeTeamId === 'kucukler' ? 'KÜÇÜK ERKEK FUTSAL' : 'YILDIZ ERKEK FUTSAL') + '</w:t></w:r></w:p>' +
             '<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:after="200"/></w:pPr>' +
             '<w:r><w:rPr><w:b/><w:sz w:val="28"/></w:rPr><w:t>' + xmlEsc('GÖREVLİ ÖĞRENCİ LİSTESİ') + '</w:t></w:r></w:p>' +
             '<w:tbl>' +
@@ -4665,7 +4665,7 @@
           var url = URL.createObjectURL(docxBlob);
           var a = document.createElement('a');
           a.href = url;
-          a.download = 'izin_belgesi_' + isoDate + '.docx';
+          a.download = 'izin_belgesi_' + (root.activeTeamId === 'kucukler' ? 'kucukler_' : 'yildizlar_') + isoDate + '.docx';
           document.body.appendChild(a);
           a.click();
           document.body.removeChild(a);
