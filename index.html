@@ -1848,6 +1848,24 @@
     </div>
   </div>
 
+  <!-- İzin Belgesi Tarih Seçimi Modalı -->
+  <div id="permitDateModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="permitDateModalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <span id="permitDateModalTitle">İzin Belgesi Tarihi Seçin</span>
+        <button class="btn-icon" type="button" data-close="permitDateModal" aria-label="Kapat">✕</button>
+      </div>
+      <div class="modal-body" style="display:flex; flex-direction:column; gap:10px;">
+        <label for="permitDateInput" style="font-size:13px; color:var(--muted);">Belgenin üstünde yazacak tarih:</label>
+        <input id="permitDateInput" class="input-field" type="date" style="width:100%; font-size:15px; padding:10px 12px;" />
+      </div>
+      <div class="modal-foot">
+        <button class="btn" type="button" data-close="permitDateModal">Vazgeç</button>
+        <button id="confirmPermitDownloadBtn" class="btn btn-primary" type="button">Belgeyi İndir</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Devamsızlık Toplamı Modalı -->
   <div id="attTotalsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="attTotalsModalTitle">
     <div class="modal">
@@ -3387,7 +3405,7 @@
         } else {
           var isKucukler = root.activeTeamId === 'kucukler';
           html += '<div class="table-wrap"><table><thead><tr>' +
-            '<th class="col-player">Oyuncu (' + state.players.length + ')</th>' +
+            '<th class="col-player" style="line-height:1.15; white-space:normal;">Takım<br/>Kadrosu</th>' +
             '<th>Seçim</th><th>Forma No</th><th>T.C.</th><th>Sınıf</th><th>Numara</th>' +
             (isKucukler ? '<th>Terfi</th>' : '') +
             '</tr></thead><tbody>';
@@ -3997,9 +4015,27 @@
         render();
       });
 
+      function getTodayIsoLocal() {
+        var d = new Date();
+        var mm = String(d.getMonth() + 1);
+        var dd = String(d.getDate());
+        return d.getFullYear() + '-' + (mm.length < 2 ? '0' + mm : mm) + '-' + (dd.length < 2 ? '0' + dd : dd);
+      }
+      function openPermitDateModal() {
+        var inp = document.getElementById('permitDateInput');
+        if (inp) inp.value = getTodayIsoLocal();
+        openModal('permitDateModal');
+      }
+      document.getElementById('confirmPermitDownloadBtn').addEventListener('click', function () {
+        var inp = document.getElementById('permitDateInput');
+        var val = (inp && inp.value) ? inp.value : getTodayIsoLocal();
+        closeModal('permitDateModal');
+        downloadPermitDocx(val);
+      });
+
       document.getElementById('viewCalendarBtn').addEventListener('click', function () {
         if (root.viewMode === 'squad' || root.viewMode === 'permit') {
-          downloadPermitDocx();
+          openPermitDateModal();
           return;
         }
         root.viewMode = 'calendar';
@@ -4468,7 +4504,12 @@
         showToast('CSV dosyası indirildi');
       }
 
-      function downloadPermitDocx() {
+      function downloadPermitDocx(selectedIsoDate) {
+          var isoDate = (typeof selectedIsoDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(selectedIsoDate))
+            ? selectedIsoDate
+            : getTodayIsoLocal();
+          var dParts = isoDate.split('-');
+          var trDate = dParts[2] + '.' + dParts[1] + '.' + dParts[0];
           function xmlEsc(v) {
             return String(v === undefined || v === null ? '' : v)
               .replace(/&/g, '&amp;')
@@ -4581,8 +4622,12 @@
           var docXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
             '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">' +
             '<w:body>' +
+            '<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:after="100"/></w:pPr>' +
+            '<w:r><w:rPr><w:b/><w:sz w:val="24"/></w:rPr><w:t>' + xmlEsc(trDate) + '</w:t></w:r></w:p>' +
+            '<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:after="40"/></w:pPr>' +
+            '<w:r><w:rPr><w:b/><w:sz w:val="28"/></w:rPr><w:t>' + xmlEsc('YILDIZ ERKEK FUTSAL') + '</w:t></w:r></w:p>' +
             '<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:after="200"/></w:pPr>' +
-            '<w:r><w:rPr><w:b/><w:sz w:val="28"/></w:rPr><w:t>' + xmlEsc('Yıldız Erkek Futsal Görevli Öğrenci Listesi') + '</w:t></w:r></w:p>' +
+            '<w:r><w:rPr><w:b/><w:sz w:val="28"/></w:rPr><w:t>' + xmlEsc('GÖREVLİ ÖĞRENCİ LİSTESİ') + '</w:t></w:r></w:p>' +
             '<w:tbl>' +
               '<w:tblPr><w:tblW w:w="7300" w:type="dxa"/>' +
               '<w:tblBorders>' +
@@ -4620,7 +4665,7 @@
           var url = URL.createObjectURL(docxBlob);
           var a = document.createElement('a');
           a.href = url;
-          a.download = 'izin_belgesi_' + new Date().toISOString().slice(0, 10) + '.docx';
+          a.download = 'izin_belgesi_' + isoDate + '.docx';
           document.body.appendChild(a);
           a.click();
           document.body.removeChild(a);
@@ -4630,7 +4675,7 @@
 
       document.getElementById('exportCsvBtn').addEventListener('click', function () {
         if (root.viewMode === 'permit') {
-          downloadPermitDocx();
+          openPermitDateModal();
           return;
         }
         if (root.viewMode === 'perf' || root.viewMode === 'gk') {
