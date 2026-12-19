@@ -1304,6 +1304,12 @@
       color: #fbbf24;
     }
 
+    .kadro-tick-btn.izin {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: rgba(56, 189, 248, 0.6);
+      color: #38bdf8;
+    }
+
     .squad-head {
       padding: 10px 12px;
       background: #172033;
@@ -1444,6 +1450,10 @@
 
     tr.row-sub td.col-player {
       box-shadow: inset 3px 0 0 var(--warn);
+    }
+
+    tr.row-izin td.col-player {
+      box-shadow: inset 3px 0 0 var(--blue);
     }
 
     .player-card.card-starter {
@@ -2085,7 +2095,7 @@
         }
         for (var i = 0; i < t.players.length; i++) {
           var mp = t.players[i];
-          if (mp.role !== 'starter' && mp.role !== 'sub' && mp.role !== 'none') {
+          if (mp.role !== 'starter' && mp.role !== 'sub' && mp.role !== 'izin' && mp.role !== 'none') {
             mp.role = mp.active === false ? 'none' : (i < 5 ? 'starter' : 'sub');
           }
         }
@@ -2264,6 +2274,19 @@
           else if (p.role === 'sub') subs.push(p);
         }
         return starters.concat(subs);
+      }
+
+      function getPermitPlayers() {
+        var starters = [];
+        var subs = [];
+        var izins = [];
+        for (var i = 0; i < state.players.length; i++) {
+          var p = state.players[i];
+          if (p.role === 'starter') starters.push(p);
+          else if (p.role === 'sub') subs.push(p);
+          else if (p.role === 'izin') izins.push(p);
+        }
+        return starters.concat(subs, izins);
       }
 
       function getRowScore(criteriaList, values) {
@@ -2535,7 +2558,7 @@
               '<w:p><w:pPr><w:spacing w:before="60" w:after="60"/>' + jc + '</w:pPr><w:r>' + rPr + '<w:t xml:space="preserve">' + xmlEsc(text) + '</w:t></w:r></w:p></w:tc>';
           }
 
-          var pList = getActivePlayers();
+          var pList = getPermitPlayers();
           var rowsXml = '<w:tr>' +
             wCell('Sıra', 800, true, true) +
             wCell('Adı Soyadı', 3500, true, false) +
@@ -2660,7 +2683,7 @@
           klines.push(['Sıra', 'Durum', 'Forma No', 'Adı Soyadı', 'Pozisyon', 'T.C.', 'Sınıf', 'Numara'].map(csvCell).join(';'));
           for (var ks = 0; ks < state.players.length; ks++) {
             var kp = state.players[ks];
-            var krole = kp.role === 'starter' ? 'İLK 5' : (kp.role === 'sub' ? 'YEDEK' : 'Kadro Dışı');
+            var krole = kp.role === 'starter' ? 'İLK 5' : (kp.role === 'sub' ? 'YEDEK' : (kp.role === 'izin' ? 'İZİN' : 'Kadro Dışı'));
             klines.push([ks + 1, krole, kp.no || '', kp.name, kp.pos || '', kp.tc || '', kp.sinif || '', kp.numara || ''].map(csvCell).join(';'));
           }
           downloadLinesCsv(klines, 'kadro');
@@ -2707,7 +2730,7 @@
           var prevWrap = container.querySelector('.table-wrap');
           var savedLeft = prevWrap ? prevWrap.scrollLeft : 0;
           var savedTop = prevWrap ? prevWrap.scrollTop : 0;
-          var html = '<div class="table-wrap"><table><thead><tr><th class="col-player">Oyuncu (' + activePlayers.length + ')</th>';
+          var html = '<div class="table-wrap"><table><thead><tr><th class="col-player" style="line-height:1.15; white-space:normal;">Müsabaka<br/>istatistikleri</th>';
           for (var c = 0; c < state.criteria.length; c++) {
             html += '<th>' + escapeHtml(state.criteria[c].name) + '</th>';
           }
@@ -3193,11 +3216,16 @@
       }
 
       function renderPermitView(container) {
-        var list = getActivePlayers();
+        var list = getPermitPlayers();
+        var izinExtra = 0;
+        for (var zi = 0; zi < list.length; zi++) { if (list[zi].role === 'izin') izinExtra++; }
+        var permitTitle = izinExtra > 0
+          ? 'İzin Belgesi Listesi (' + list.length + ' Seçili · +' + izinExtra + ' İzin)'
+          : 'İzin Belgesi Listesi (' + list.length + '/12 Seçili)';
         var html = '<div class="squad-shell"><div class="squad-panel">' +
           '<div class="squad-head">' +
-            '<div><div class="squad-count">İzin Belgesi Listesi (' + list.length + '/12 Seçili)</div>' +
-            '<div style="font-size:11px; color:var(--muted); margin-top:2px;">Kadro sayfasında seçilen İlk 5 ve Yedek öğrenciler listelenir.</div></div>' +
+            '<div><div class="squad-count">' + permitTitle + '</div>' +
+            '<div style="font-size:11px; color:var(--muted); margin-top:2px;">Kadro sayfasında seçilen İlk 5, Yedek ve İzin öğrencileri listelenir.</div></div>' +
             '<div class="squad-actions">' +
               '<button class="btn" style="padding:5px 10px; font-size:12px;" type="button" data-go-squad="1">Kadroya Dön</button>' +
             '</div>' +
@@ -3492,9 +3520,11 @@
       function renderSquadView(container) {
         var starterCount = 0;
         var subCount = 0;
+        var izinCount = 0;
         for (var k = 0; k < state.players.length; k++) {
           if (state.players[k].role === 'starter') starterCount++;
           else if (state.players[k].role === 'sub') subCount++;
+          else if (state.players[k].role === 'izin') izinCount++;
         }
         var totalSel = starterCount + subCount;
 
@@ -3504,8 +3534,8 @@
 
         var html = '<div class="squad-shell"><div class="squad-panel">' +
           '<div class="squad-head">' +
-          '<div><div class="squad-count">İlk 5: <span style="color:var(--accent);">' + starterCount + '/5</span> · Yedek: <span style="color:#fbbf24;">' + subCount + '/7</span> · Toplam: ' + totalSel + '/12</div>' +
-          '<div style="font-size:11px; color:var(--muted); margin-top:2px;">1. Tık: <span style="color:var(--accent);">Yeşil (İlk 5)</span> · 2. Tık: <span style="color:#fbbf24;">Sarı (Yedek)</span> · 3. Tık: Kaldır</div></div>' +
+          '<div><div class="squad-count">İlk 5: <span style="color:var(--accent);">' + starterCount + '/5</span> · Yedek: <span style="color:#fbbf24;">' + subCount + '/7</span> · Toplam: ' + totalSel + '/12' + (izinCount > 0 ? ' · İzin: <span style="color:var(--blue);">' + izinCount + '</span>' : '') + '</div>' +
+          '<div style="font-size:11px; color:var(--muted); margin-top:2px;">1. Tık: <span style="color:var(--accent);">Yeşil (İlk 5)</span> · 2. Tık: <span style="color:#fbbf24;">Sarı (Yedek)</span> · 3. Tık: Kaldır' + (starterCount === 5 && subCount === 7 ? ' · <span style="color:var(--blue);">Boş tık: İZİN</span>' : '') + '</div></div>' +
           '<div class="squad-actions">' +
           '<button class="btn" style="padding:5px 9px; font-size:12px;" type="button" data-squad-all="1">Tümünü Seç</button>' +
           '<button class="btn" style="padding:5px 9px; font-size:12px;" type="button" data-squad-all="0">Tümünü Kaldır</button>' +
@@ -3526,9 +3556,10 @@
             var pl = state.players[i];
             var isStarter = pl.role === 'starter';
             var isSub = pl.role === 'sub';
-            var tickCls = 'kadro-tick-btn' + (isStarter ? ' starter' : (isSub ? ' sub' : ''));
-            var tickLabel = isStarter ? '✓ İLK 5' : (isSub ? '✓ YEDEK' : 'Seç');
-            var rowCls = isStarter ? 'row-starter' : (isSub ? 'row-sub' : '');
+            var isIzin = pl.role === 'izin';
+            var tickCls = 'kadro-tick-btn' + (isStarter ? ' starter' : (isSub ? ' sub' : (isIzin ? ' izin' : '')));
+            var tickLabel = isStarter ? '✓ İLK 5' : (isSub ? '✓ YEDEK' : (isIzin ? 'İZİN' : 'Seç'));
+            var rowCls = isStarter ? 'row-starter' : (isSub ? 'row-sub' : (isIzin ? 'row-izin' : ''));
 
             html += '<tr class="' + rowCls + '">' +
               '<td class="col-player"><div class="player-cell">' +
@@ -3698,11 +3729,10 @@
           if (targetPl) {
             var cur = targetPl.role || 'none';
             if (cur === 'none') {
-              if (stCount + sbCount >= 12) {
-                showToast('Kadro dolu (5 İlk 5 + 7 Yedek = 12). Önce bir seçim kaldırın.');
-                return;
-              }
-              if (stCount < 5) {
+              if (stCount === 5 && sbCount === 7) {
+                targetPl.role = 'izin';
+                showToast('İzin belgesine eklendi');
+              } else if (stCount < 5) {
                 targetPl.role = 'starter';
               } else if (sbCount < 7) {
                 targetPl.role = 'sub';
