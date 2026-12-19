@@ -1724,9 +1724,10 @@
           <div class="input-row">
             <select id="newPlayerPos" class="input-field" aria-label="Pozisyon">
               <option value="">Mevki Seç (İsteğe bağlı)</option>
-              <option value="KALECİ">KALECİ</option>
-              <option value="SAVUNMA">SAVUNMA</option>
-              <option value="HÜCUM">HÜCUM</option>
+              <option value="Kaleci">Kaleci</option>
+              <option value="Savunma">Savunma</option>
+              <option value="Kanat">Kanat</option>
+              <option value="Pivot">Pivot</option>
             </select>
             <button class="btn btn-primary" type="submit" style="flex-shrink:0;">Ekle</button>
           </div>
@@ -2019,24 +2020,24 @@
             matchTitle: 'Yıldızlar · 16.12.2026',
             criteria: defaultCriteria(),
             players: [
-              { id: 'p1', no: '1', name: 'Ömer ÇELEBİ', pos: 'KALECİ', role: 'starter' },
+              { id: 'p1', no: '1', name: 'Ömer ÇELEBİ', pos: 'Kaleci', role: 'starter' },
               { id: 'p2', no: '2', name: 'Muhammed Davut AKTAŞ', pos: 'HÜCUM', role: 'starter' },
-              { id: 'p3', no: '3', name: 'Muhammed Emin DÜMEN', pos: 'SAVUNMA', role: 'starter' },
+              { id: 'p3', no: '3', name: 'Muhammed Emin DÜMEN', pos: 'Savunma', role: 'starter' },
               { id: 'p4', no: '4', name: 'Utku Boran SÖZCÜ', pos: 'HÜCUM', role: 'starter' },
-              { id: 'p5', no: '5', name: 'Enes ARACI', pos: 'SAVUNMA', role: 'starter' },
-              { id: 'p6', no: '6', name: 'Alihan KARATAŞ', pos: 'SAVUNMA', role: 'sub' },
+              { id: 'p5', no: '5', name: 'Enes ARACI', pos: 'Savunma', role: 'starter' },
+              { id: 'p6', no: '6', name: 'Alihan KARATAŞ', pos: 'Savunma', role: 'sub' },
               { id: 'p7', no: '7', name: 'Akif Enes SOYDAN', pos: 'HÜCUM', role: 'sub' },
-              { id: 'p8', no: '8', name: 'Alp Poyraz İSTANBULLU', pos: 'SAVUNMA', role: 'sub' },
+              { id: 'p8', no: '8', name: 'Alp Poyraz İSTANBULLU', pos: 'Savunma', role: 'sub' },
               { id: 'p9', no: '9', name: 'Hüseyin SOYDAN', pos: 'HÜCUM', role: 'sub' },
               { id: 'p10', no: '10', name: 'Kuzey KELKARA', pos: 'HÜCUM', role: 'sub' },
-              { id: 'p12', no: '12', name: 'Yusuf Emir KÖSE', pos: 'SAVUNMA', role: 'sub' },
-              { id: 'p13', no: '13', name: 'İbrahim KELEŞ', pos: 'SAVUNMA', role: 'sub' },
-              { id: 'p14', no: '14', name: 'Sefa Yağız ÖZTÜRK', pos: 'KALECİ', role: 'none' },
+              { id: 'p12', no: '12', name: 'Yusuf Emir KÖSE', pos: 'Savunma', role: 'sub' },
+              { id: 'p13', no: '13', name: 'İbrahim KELEŞ', pos: 'Savunma', role: 'sub' },
+              { id: 'p14', no: '14', name: 'Sefa Yağız ÖZTÜRK', pos: 'Kaleci', role: 'none' },
               { id: 'p15', no: '15', name: 'Bera ATİK', pos: 'HÜCUM', role: 'none' },
-              { id: 'p16', no: '16', name: 'Baturalp KARAYAZI', pos: 'SAVUNMA', role: 'none' },
-              { id: 'p17', no: '17', name: 'Osman Mert URHAN', pos: 'SAVUNMA', role: 'none' },
-              { id: 'p18', no: '18', name: 'Muhammet Kerim ÇİLLİ', pos: 'KALECİ', role: 'none' },
-              { id: 'p19', no: '19', name: 'Enes YILMAZ', pos: 'SAVUNMA', role: 'none' }
+              { id: 'p16', no: '16', name: 'Baturalp KARAYAZI', pos: 'Savunma', role: 'none' },
+              { id: 'p17', no: '17', name: 'Osman Mert URHAN', pos: 'Savunma', role: 'none' },
+              { id: 'p18', no: '18', name: 'Muhammet Kerim ÇİLLİ', pos: 'Kaleci', role: 'none' },
+              { id: 'p19', no: '19', name: 'Enes YILMAZ', pos: 'Savunma', role: 'none' }
             ],
             counts: {},
             history: [],
@@ -2055,6 +2056,20 @@
           }
         }
       };
+
+      function normalizePosValue(pos) {
+        var s = String(pos || '').trim();
+        var up = s.toLocaleUpperCase('tr-TR');
+        if (up === 'KALECİ' || up === 'KALECI') return 'Kaleci';
+        if (up === 'SAVUNMA') return 'Savunma';
+        if (up === 'KANAT') return 'Kanat';
+        if (up === 'PİVOT' || up === 'PIVOT') return 'Pivot';
+        return s;
+      }
+      function isGoalkeeperPos(pos) {
+        var up = String(pos || '').trim().toLocaleUpperCase('tr-TR');
+        return up === 'KALECİ' || up === 'KALECI';
+      }
 
       function normalizeTeam(t, fallbackName, fallbackTitle) {
         t = t || {};
@@ -2850,11 +2865,11 @@
         var isPerf = bucketName === 'perfCounts';
         var list = isPerf
           ? getOrderedPerfPlayers()
-          : state.players.filter(function (p) { return p.pos === 'KALECİ'; });
+          : state.players.filter(function (p) { return isGoalkeeperPos(p.pos); });
 
         if (!list.length) {
           var msg = !isPerf
-            ? 'Bu takımda mevkisi KALECİ olan oyuncu yok. + Oyuncu menüsünden mevki seçebilirsiniz.'
+            ? 'Bu takımda mevkisi Kaleci olan oyuncu yok. + Oyuncu menüsünden mevki seçebilirsiniz.'
             : 'Henüz oyuncu eklenmemiş.';
           container.innerHTML = '<div class="empty-state"><p style="margin:0 0 10px;">' + msg + '</p><button class="btn btn-primary" type="button" data-squad-add="1">+ Oyuncu Ekle / Düzenle</button></div>';
           return;
@@ -4178,7 +4193,8 @@
         var html = '';
         for (var i = 0; i < state.players.length; i++) {
           var p = state.players[i];
-          var curPos = p.pos || '';
+          var curPos = normalizePosValue(p.pos || '');
+          var isLegacyHucum = curPos && curPos !== 'Kaleci' && curPos !== 'Savunma' && curPos !== 'Kanat' && curPos !== 'Pivot';
           html += '<div class="manage-item"><div class="manage-item-left" style="flex:1;">' +
             '<span class="seq-num">' + (i + 1) + '.</span>' +
             (p.no !== '' ? '<span class="jersey">' + escapeHtml(p.no) + '</span>' : '') +
@@ -4186,9 +4202,11 @@
             '<div class="crit-actions">' +
             '<select class="pos-select" data-edit-pos="' + escapeHtml(p.id) + '" aria-label="Mevki">' +
             '<option value=""' + (curPos === '' ? ' selected' : '') + '>Mevki yok</option>' +
-            '<option value="KALECİ"' + (curPos === 'KALECİ' ? ' selected' : '') + '>KALECİ</option>' +
-            '<option value="SAVUNMA"' + (curPos === 'SAVUNMA' ? ' selected' : '') + '>SAVUNMA</option>' +
-            '<option value="HÜCUM"' + (curPos === 'HÜCUM' ? ' selected' : '') + '>HÜCUM</option>' +
+            '<option value="Kaleci"' + (curPos === 'Kaleci' ? ' selected' : '') + '>Kaleci</option>' +
+            '<option value="Savunma"' + (curPos === 'Savunma' ? ' selected' : '') + '>Savunma</option>' +
+            '<option value="Kanat"' + (curPos === 'Kanat' ? ' selected' : '') + '>Kanat</option>' +
+            '<option value="Pivot"' + (curPos === 'Pivot' ? ' selected' : '') + '>Pivot</option>' +
+            (isLegacyHucum ? '<option value="' + escapeHtml(curPos) + '" selected>' + escapeHtml(curPos) + ' (Eski)</option>' : '') +
             '</select>' +
             '<button class="btn-move" type="button" data-move-player="-1" data-idx="' + i + '" aria-label="Yukarı taşı"' + (i === 0 ? ' disabled' : '') + '>▲</button>' +
             '<button class="btn-move" type="button" data-move-player="1" data-idx="' + i + '" aria-label="Aşağı taşı"' + (i === state.players.length - 1 ? ' disabled' : '') + '>▼</button>' +
@@ -4573,7 +4591,7 @@
       document.getElementById('exportCsvBtn').addEventListener('click', function () {
         if (root.viewMode === 'perf' || root.viewMode === 'gk') {
           var isGk = root.viewMode === 'gk';
-          var list = isGk ? state.players.filter(function (p) { return p.pos === 'KALECİ'; }) : getOrderedPerfPlayers();
+          var list = isGk ? state.players.filter(function (p) { return isGoalkeeperPos(p.pos); }) : getOrderedPerfPlayers();
           var crList = isGk ? (state.gkCriteria || []) : (state.perfCriteria || []);
           var bucket = isGk ? 'gkCounts' : 'perfCounts';
           var lines = [];
