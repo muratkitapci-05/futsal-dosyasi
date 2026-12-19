@@ -1689,7 +1689,6 @@
       <button id="openResetBtn" class="btn btn-danger" type="button">Sıfırla</button>
       <button id="exportCsvBtn" class="btn btn-primary" type="button">CSV İndir</button>
       <button id="openSaveResetBtn" class="btn btn-save" type="button">Kaydet &amp; Sıfırla</button>
-      <button id="downloadAppBtn" class="btn" type="button" title="Uygulamayı HTML olarak indir">Uygulamayı İndir</button>
     </div>
     <div class="perf-bar" role="group" aria-label="Performans ve test sayfaları">
       <button id="viewPerfBtn" class="btn-perf" type="button">Performans Karnesi</button>
@@ -4751,24 +4750,6 @@
           return;
         }
         downloadMatchCsv(buildCurrentSnapshot());
-      });
-
-      document.getElementById('downloadAppBtn').addEventListener('click', function () {
-        try {
-          var htmlStr = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-          var blob = new Blob([htmlStr], { type: 'text/html;charset=utf-8' });
-          var url = URL.createObjectURL(blob);
-          var a = document.createElement('a');
-          a.href = url;
-          a.download = 'mac_analiz_sayaci.html';
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-          showToast('HTML dosyası indiriliyor');
-        } catch (e) {
-          showToast('İndirme için sohbetteki ZIP dosyasını kullanın');
-        }
       });
 
       document.getElementById('importBackupInput').addEventListener('change', function (e) {
