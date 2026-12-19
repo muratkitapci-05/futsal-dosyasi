@@ -1,6 +1,6 @@
 {
-  "name": "Futsal Dosyası - Sporcu Performans Takip Sistemi",
-  "short_name": "Futsal Dosyası",
+  "name": "İstaTistiX - Sporcu Performans Takip Sistemi",
+  "short_name": "İstaTistiX",
   "description": "Futsal takım kadro, müsabaka analizi, kondüsyon, sürat, kaleci ve devamsızlık takip sistemi.",
   "start_url": "./index.html",
   "scope": "./",

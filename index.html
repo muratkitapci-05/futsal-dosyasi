@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Maç Analiz Sayacı — Futbol &amp; Futsal</title>
+  <title>İstaTistiX — Sporcu Performans Takip Sistemi</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -1640,7 +1640,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Futsal Dosyası" />
+  <meta name="apple-mobile-web-app-title" content="İstaTistiX" />
   <link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22Futsal%20Dosyas%C4%B1%22%2C%22short_name%22%3A%22Futsal%20Dosyas%C4%B1%22%2C%22display%22%3A%22standalone%22%2C%22orientation%22%3A%22portrait%22%2C%22background_color%22%3A%22%23071024%22%2C%22theme_color%22%3A%22%23071024%22%7D" />
 <link rel="manifest" href="./manifest.json" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
@@ -2009,7 +2009,7 @@
       var defaultRoot = {
         activeTeamId: 'yildizlar',
         viewMode: 'home',
-        homeTitle: 'Futsal Dosyası',
+        homeTitle: 'İstaTistiX',
         homeSubtitle: 'Sporcu Performans Takip Sistemi',
         mebCustomHolidays: [],
         mebSyncedAt: '',
@@ -2135,7 +2135,7 @@
             var p3 = JSON.parse(raw3);
             if (p3 && p3.teams && p3.teams.yildizlar && p3.teams.kucukler) {
               p3.activeTeamId = p3.activeTeamId === 'kucukler' ? 'kucukler' : 'yildizlar';
-              p3.homeTitle = (typeof p3.homeTitle === 'string' && p3.homeTitle.trim()) ? p3.homeTitle : 'Futsal Dosyası';
+              p3.homeTitle = (typeof p3.homeTitle === 'string' && p3.homeTitle.trim() && p3.homeTitle.trim() !== 'Futsal Dosyası') ? p3.homeTitle : 'İstaTistiX';
               p3.homeSubtitle = (typeof p3.homeSubtitle === 'string' && p3.homeSubtitle.trim()) ? p3.homeSubtitle : 'Sporcu Performans Takip Sistemi';
               p3.viewMode = 'home';
               p3.homeSeen = true;
@@ -3074,7 +3074,7 @@
       }
 
       function renderHomeView(container) {
-        var titleVal = root.homeTitle || 'Futsal Dosyası';
+        var titleVal = root.homeTitle || 'İstaTistiX';
         var subVal = root.homeSubtitle || 'Sporcu Performans Takip Sistemi';
         var isY = root.activeTeamId === 'yildizlar';
         var html = '<div class="home-screen">' +
@@ -4700,7 +4700,7 @@
               return;
             }
             parsed.activeTeamId = parsed.activeTeamId === 'kucukler' ? 'kucukler' : 'yildizlar';
-            parsed.homeTitle = (typeof parsed.homeTitle === 'string' && parsed.homeTitle.trim()) ? parsed.homeTitle : 'Futsal Dosyası';
+            parsed.homeTitle = (typeof parsed.homeTitle === 'string' && parsed.homeTitle.trim()) ? parsed.homeTitle : 'İstaTistiX';
             parsed.homeSubtitle = (typeof parsed.homeSubtitle === 'string' && parsed.homeSubtitle.trim()) ? parsed.homeSubtitle : 'Sporcu Performans Takip Sistemi';
             parsed.homeSeen = true;
             parsed.viewMode = 'home';
