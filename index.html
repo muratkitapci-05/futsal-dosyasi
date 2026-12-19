@@ -3998,7 +3998,11 @@
       });
 
       document.getElementById('viewCalendarBtn').addEventListener('click', function () {
-        root.viewMode = (root.viewMode === 'squad' || root.viewMode === 'permit') ? 'permit' : 'calendar';
+        if (root.viewMode === 'squad' || root.viewMode === 'permit') {
+          downloadPermitDocx();
+          return;
+        }
+        root.viewMode = 'calendar';
         saveState();
         render();
       });
@@ -4464,8 +4468,7 @@
         showToast('CSV dosyası indirildi');
       }
 
-      document.getElementById('exportCsvBtn').addEventListener('click', function () {
-        if (root.viewMode === 'permit') {
+      function downloadPermitDocx() {
           function xmlEsc(v) {
             return String(v === undefined || v === null ? '' : v)
               .replace(/&/g, '&amp;')
@@ -4623,6 +4626,11 @@
           document.body.removeChild(a);
           setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
           showToast('Word (DOCX) dosyası indirildi');
+      }
+
+      document.getElementById('exportCsvBtn').addEventListener('click', function () {
+        if (root.viewMode === 'permit') {
+          downloadPermitDocx();
           return;
         }
         if (root.viewMode === 'perf' || root.viewMode === 'gk') {
