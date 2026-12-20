@@ -2263,6 +2263,39 @@
         return score;
       }
 
+      function getStarterPosRank(pos) {
+        var up = String(pos || '').trim().toLocaleUpperCase('tr-TR');
+        if (up === 'KALECİ' || up === 'KALECI') return 1;
+        if (up === 'SAVUNMA') return 2;
+        if (up === 'KANAT' || up === 'HÜCUM' || up === 'HUCUM' || up === 'PİVOT' || up === 'PIVOT') return 3;
+        return 4;
+      }
+
+      function sortStartersByPosition(list) {
+        return list
+          .map(function (p, idx) { return { p: p, idx: idx, rank: getStarterPosRank(p.pos) }; })
+          .sort(function (a, b) {
+            if (a.rank !== b.rank) return a.rank - b.rank;
+            return a.idx - b.idx;
+          })
+          .map(function (x) { return x.p; });
+      }
+
+      function reorderSquadStartersFirst() {
+        var starters = [];
+        var subs = [];
+        var izins = [];
+        var nones = [];
+        for (var i = 0; i < state.players.length; i++) {
+          var p = state.players[i];
+          if (p.role === 'starter') starters.push(p);
+          else if (p.role === 'sub') subs.push(p);
+          else if (p.role === 'izin') izins.push(p);
+          else nones.push(p);
+        }
+        state.players = sortStartersByPosition(starters).concat(subs, izins, nones);
+      }
+
       function getActivePlayers() {
         var starters = [];
         var subs = [];
@@ -2271,7 +2304,7 @@
           if (p.role === 'starter') starters.push(p);
           else if (p.role === 'sub') subs.push(p);
         }
-        return starters.concat(subs);
+        return sortStartersByPosition(starters).concat(subs);
       }
 
       function getPermitPlayers() {
@@ -2284,7 +2317,7 @@
           else if (p.role === 'sub') subs.push(p);
           else if (p.role === 'izin') izins.push(p);
         }
-        return starters.concat(subs, izins);
+        return sortStartersByPosition(starters).concat(subs, izins);
       }
 
       function getRowScore(criteriaList, values) {
@@ -3588,6 +3621,7 @@
             } else {
               targetPl.role = 'none';
             }
+            reorderSquadStartersFirst();
             saveState();
             render();
           }
@@ -3621,6 +3655,7 @@
               }
             }
           }
+          reorderSquadStartersFirst();
           saveState();
           render();
           return;
@@ -4123,6 +4158,7 @@
             break;
           }
         }
+        reorderSquadStartersFirst();
         saveState();
         render();
         showToast('Mevki güncellendi');
