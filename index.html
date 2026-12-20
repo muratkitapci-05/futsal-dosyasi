@@ -2853,27 +2853,8 @@
         container.innerHTML = html;
         var newWrap = container.querySelector('.table-wrap');
         if (newWrap) {
-          if (hasPrevWrap) {
-            newWrap.scrollLeft = savedLeft;
-            newWrap.scrollTop = savedTop;
-          } else if (att.lastActiveDate) {
-            var pinIso = att.lastActiveDate;
-            requestAnimationFrame(function () {
-              requestAnimationFrame(function () {
-                var w = container.querySelector('.table-wrap');
-                if (!w) return;
-                var targetTh = w.querySelector('th[data-att-col-date="' + pinIso + '"]');
-                var playerTh = w.querySelector('th.col-player');
-                if (targetTh) {
-                  var wRect = w.getBoundingClientRect();
-                  var tRect = targetTh.getBoundingClientRect();
-                  var frozenW = playerTh ? playerTh.getBoundingClientRect().width : 0;
-                  var delta = (tRect.left - wRect.left) - frozenW;
-                  w.scrollLeft = Math.max(0, w.scrollLeft + delta);
-                }
-              });
-            });
-          }
+          newWrap.scrollLeft = savedLeft;
+          newWrap.scrollTop = savedTop;
         }
       }
 
