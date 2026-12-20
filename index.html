@@ -2825,7 +2825,7 @@
             rankColor = isTop12 ? 'color:var(--accent);' : 'color:#fbbf24;';
           }
 
-          html += '<tr class="' + rowCls + '"><td class="col-player"><div class="player-cell">' +
+          html += '<tr data-pid="' + escapeHtml(pl.id) + '" class="' + rowCls + '"><td class="col-player"><div class="player-cell">' +
             '<span class="seq-num" style="' + rankColor + '">' + (p + 1) + '.</span>' +
             (pl.no !== '' ? '<span class="jersey">' + escapeHtml(pl.no) + '</span>' : '') +
             '<div class="player-info"><span class="player-name">' + escapeHtml(pl.name) + '</span>' +
@@ -2855,6 +2855,10 @@
         if (newWrap) {
           newWrap.scrollLeft = savedLeft;
           newWrap.scrollTop = savedTop;
+          requestAnimationFrame(function () {
+            newWrap.scrollLeft = savedLeft;
+            newWrap.scrollTop = savedTop;
+          });
         }
       }
 
@@ -3662,6 +3666,42 @@
           render();
           return;
         }
+        function reorderTableRowsInPlace(orderedList, isPerfMode) {
+          var area = document.getElementById('contentArea');
+          var wrap = area ? area.querySelector('.table-wrap') : null;
+          var tbody = wrap ? wrap.querySelector('tbody') : null;
+          if (!tbody) return false;
+          var keepLeft = wrap.scrollLeft;
+          var keepTop = wrap.scrollTop;
+          var rowMap = {};
+          var rows = tbody.querySelectorAll('tr[data-pid]');
+          for (var r = 0; r < rows.length; r++) {
+            rowMap[rows[r].getAttribute('data-pid')] = rows[r];
+          }
+          for (var i = 0; i < orderedList.length; i++) {
+            var pid = orderedList[i].id;
+            var tr = rowMap[pid];
+            if (!tr) continue;
+            if (isPerfMode) {
+              var isTop12 = i < 12;
+              tr.className = isTop12 ? 'row-starter' : 'row-sub';
+              var seqEl = tr.querySelector('.seq-num');
+              if (seqEl) {
+                seqEl.textContent = (i + 1) + '.';
+                seqEl.style.color = isTop12 ? 'var(--accent)' : '#fbbf24';
+              }
+              var scoreEl = tr.querySelector('.score-cell');
+              if (scoreEl) scoreEl.style.color = isTop12 ? 'var(--accent)' : '#fbbf24';
+            } else {
+              var gkSeqEl = tr.querySelector('.seq-num');
+              if (gkSeqEl) gkSeqEl.textContent = (i + 1) + '.';
+            }
+            tbody.appendChild(tr);
+          }
+          wrap.scrollLeft = keepLeft;
+          wrap.scrollTop = keepTop;
+          return true;
+        }
         var sortPerfBtn = e.target.closest('[data-sort-perf]');
         if (sortPerfBtn) {
           var ordered = getOrderedPerfPlayers();
@@ -3670,7 +3710,9 @@
           });
           state.perfOrder = ordered.map(function (p) { return p.id; });
           saveState();
-          render();
+          if (!reorderTableRowsInPlace(ordered, true)) {
+            render();
+          }
           showToast('En yüksek puana göre sıralandı');
           return;
         }
@@ -3682,7 +3724,9 @@
           });
           state.gkOrder = gOrdered.map(function (p) { return p.id; });
           saveState();
-          render();
+          if (!reorderTableRowsInPlace(gOrdered, false)) {
+            render();
+          }
           showToast('En yüksek puana göre sıralandı');
           return;
         }
