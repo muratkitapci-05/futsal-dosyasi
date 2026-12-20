@@ -2707,6 +2707,27 @@
         return list;
       }
 
+      function getOrderedGkPlayers() {
+        var gks = state.players.filter(function (p) { return isGoalkeeperPos(p.pos); });
+        var order = Array.isArray(state.gkOrder) ? state.gkOrder : [];
+        var seen = {};
+        var list = [];
+        for (var i = 0; i < order.length; i++) {
+          var p = findName(gks, order[i]);
+          if (p && !seen[p.id]) {
+            list.push(p);
+            seen[p.id] = true;
+          }
+        }
+        for (var j = 0; j < gks.length; j++) {
+          if (!seen[gks[j].id]) {
+            list.push(gks[j]);
+          }
+        }
+        state.gkOrder = list.map(function (p) { return p.id; });
+        return list;
+      }
+
       function getOrderedByKey(orderKey) {
         var order = Array.isArray(state[orderKey]) ? state[orderKey] : [];
         var seen = {};
@@ -2765,7 +2786,7 @@
         var isPerf = bucketName === 'perfCounts';
         var list = isPerf
           ? getOrderedPerfPlayers()
-          : state.players.filter(function (p) { return isGoalkeeperPos(p.pos); });
+          : getOrderedGkPlayers();
 
         if (!list.length) {
           var msg = !isPerf
@@ -2788,7 +2809,7 @@
         if (isPerf) {
           html += '<th><button id="sortPerfTotalBtn" class="sort-total-btn" type="button" data-sort-perf="1" title="Puanlara göre sırala">Toplam ⇅</button></th>';
         } else {
-          html += '<th>Toplam</th>';
+          html += '<th><button id="sortGkTotalBtn" class="sort-total-btn" type="button" data-sort-gk="1" title="Puanlara göre sırala">Toplam ⇅</button></th>';
         }
         html += '</tr></thead><tbody>';
 
@@ -3667,6 +3688,18 @@
             return getPerfTotal(b.id) - getPerfTotal(a.id);
           });
           state.perfOrder = ordered.map(function (p) { return p.id; });
+          saveState();
+          render();
+          showToast('En yüksek puana göre sıralandı');
+          return;
+        }
+        var sortGkBtn = e.target.closest('[data-sort-gk]');
+        if (sortGkBtn) {
+          var gOrdered = getOrderedGkPlayers();
+          gOrdered.sort(function (a, b) {
+            return getGkTotal(b.id) - getGkTotal(a.id);
+          });
+          state.gkOrder = gOrdered.map(function (p) { return p.id; });
           saveState();
           render();
           showToast('En yüksek puana göre sıralandı');
@@ -4696,7 +4729,7 @@
         }
         if (root.viewMode === 'perf' || root.viewMode === 'gk') {
           var isGk = root.viewMode === 'gk';
-          var list = isGk ? state.players.filter(function (p) { return isGoalkeeperPos(p.pos); }) : getOrderedPerfPlayers();
+          var list = isGk ? getOrderedGkPlayers() : getOrderedPerfPlayers();
           var crList = isGk ? (state.gkCriteria || []) : (state.perfCriteria || []);
           var bucket = isGk ? 'gkCounts' : 'perfCounts';
           var lines = [];
