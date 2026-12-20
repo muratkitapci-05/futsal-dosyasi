@@ -1265,6 +1265,35 @@
       color: var(--text);
     }
 
+    .history-detail-shell {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      height: 100%;
+    }
+
+    .history-detail-bar {
+      flex-shrink: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .history-detail-full {
+      flex: 1;
+      min-height: 0;
+      margin: 0;
+      max-height: none;
+    }
+
     /* Kadro (Squad) Checklist View */
     .squad-shell {
       flex: 1;
@@ -3492,19 +3521,64 @@
 
       function renderHistoryView(container) {
         if (!state.savedMatches.length) {
+          expandedMatchId = null;
           container.innerHTML = '<div class="empty-state"><p style="margin:0 0 8px; font-weight:700; color:var(--text);">Henüz kaydedilmiş maç yok</p><p style="margin:0; font-size:13px;">Maç bittiğinde üstteki <strong>Kaydet &amp; Sıfırla</strong> düğmesine basarak maçı buraya kaydedebilirsiniz.</p></div>';
           return;
+        }
+        if (expandedMatchId) {
+          var selMatch = null;
+          for (var s = 0; s < state.savedMatches.length; s++) {
+            if (state.savedMatches[s].id === expandedMatchId) {
+              selMatch = state.savedMatches[s];
+              break;
+            }
+          }
+          if (selMatch) {
+            var dhtml = '<div class="history-detail-shell">' +
+              '<div class="history-detail-bar">' +
+                '<div style="min-width:0; flex:1;">' +
+                  '<div class="history-title" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + escapeHtml(selMatch.title) + '</div>' +
+                  '<div class="history-meta">' + escapeHtml(selMatch.dateStr) + ' · Süre: ' + escapeHtml(selMatch.durationStr) + '</div>' +
+                '</div>' +
+                '<div class="history-actions">' +
+                  '<button class="btn" style="padding:5px 10px; font-size:12px;" type="button" data-hist-toggle="' + escapeHtml(selMatch.id) + '">← Geçmişe Dön</button>' +
+                  '<button class="btn btn-primary" style="padding:5px 9px; font-size:12px;" type="button" data-hist-csv="' + escapeHtml(selMatch.id) + '">CSV</button>' +
+                '</div>' +
+              '</div>' +
+              '<div class="history-detail history-detail-full"><table class="history-table"><thead><tr><th>Oyuncu</th>';
+            for (var ch = 0; ch < selMatch.criteria.length; ch++) {
+              dhtml += '<th>' + escapeHtml(selMatch.criteria[ch].name) + '</th>';
+            }
+            dhtml += '<th>Toplam Puan</th></tr></thead><tbody>';
+            for (var r2 = 0; r2 < selMatch.rows.length; r2++) {
+              var row = selMatch.rows[r2];
+              var rScore = getRowScore(selMatch.criteria, row.values);
+              dhtml += '<tr><td><div class="player-cell">' +
+                '<span class="seq-num">' + (r2 + 1) + '.</span>' +
+                (row.no ? '<span class="jersey">' + escapeHtml(row.no) + '</span>' : '') +
+                '<span class="player-name">' + escapeHtml(row.name) + '</span>' +
+                '</div></td>';
+              for (var v = 0; v < selMatch.criteria.length; v++) {
+                dhtml += '<td>' + (row.values[v] || 0) + '</td>';
+              }
+              dhtml += '<td style="font-weight:800; color:' + (rScore > 0 ? 'var(--accent)' : (rScore < 0 ? '#fca5a5' : 'var(--muted)')) + ';">' + rScore + '</td></tr>';
+            }
+            dhtml += '</tbody></table></div></div>';
+            container.innerHTML = dhtml;
+            return;
+          } else {
+            expandedMatchId = null;
+          }
         }
         var html = '<div class="history-list">';
         for (var i = 0; i < state.savedMatches.length; i++) {
           var m = state.savedMatches[i];
-          var isOpen = expandedMatchId === m.id;
           html += '<div class="history-card">';
           html += '<div class="history-head"><div>' +
             '<div class="history-title">' + escapeHtml(m.title) + '</div>' +
             '<div class="history-meta">' + escapeHtml(m.dateStr) + ' · Süre: ' + escapeHtml(m.durationStr) + '</div>' +
             '</div><div class="history-actions">' +
-            '<button class="btn" style="padding:5px 9px; font-size:12px;" type="button" data-hist-toggle="' + escapeHtml(m.id) + '">' + (isOpen ? 'Gizle' : 'Detay') + '</button>' +
+            '<button class="btn" style="padding:5px 9px; font-size:12px;" type="button" data-hist-toggle="' + escapeHtml(m.id) + '">Detay</button>' +
             '<button class="btn btn-primary" style="padding:5px 9px; font-size:12px;" type="button" data-hist-csv="' + escapeHtml(m.id) + '">CSV</button>' +
             '<button class="btn btn-danger" style="padding:5px 9px; font-size:12px;" type="button" data-hist-del="' + escapeHtml(m.id) + '">Sil</button>' +
             '</div></div>';
@@ -3518,26 +3592,7 @@
             }
             html += '<span class="stat-chip' + (cr.negative ? ' neg' : '') + '">' + escapeHtml(cr.name) + ':<strong>' + tot + '</strong></span>';
           }
-          html += '</div>';
-
-          if (isOpen) {
-            html += '<div class="history-detail"><table class="history-table"><thead><tr><th>Oyuncu</th>';
-            for (var ch = 0; ch < m.criteria.length; ch++) {
-              html += '<th>' + escapeHtml(m.criteria[ch].name) + '</th>';
-            }
-            html += '<th>Toplam Puan</th></tr></thead><tbody>';
-            for (var r2 = 0; r2 < m.rows.length; r2++) {
-              var row = m.rows[r2];
-              var rScore = getRowScore(m.criteria, row.values);
-              html += '<tr><td>' + (row.no ? '#' + escapeHtml(row.no) + ' ' : '') + escapeHtml(row.name) + '</td>';
-              for (var v = 0; v < m.criteria.length; v++) {
-                html += '<td>' + (row.values[v] || 0) + '</td>';
-              }
-              html += '<td style="font-weight:800; color:' + (rScore > 0 ? 'var(--accent)' : (rScore < 0 ? '#fca5a5' : 'var(--muted)')) + ';">' + rScore + '</td></tr>';
-            }
-            html += '</tbody></table></div>';
-          }
-          html += '</div>';
+          html += '</div></div>';
         }
         html += '</div>';
         container.innerHTML = html;
