@@ -2106,6 +2106,10 @@
             counts: {},
             history: [],
             savedMatches: [],
+            savedPerfHistory: [],
+            savedCondHistory: [],
+            savedSpeedHistory: [],
+            savedGkHistory: [],
             timerSeconds: 0
           },
           kucukler: {
@@ -2116,6 +2120,10 @@
             counts: {},
             history: [],
             savedMatches: [],
+            savedPerfHistory: [],
+            savedCondHistory: [],
+            savedSpeedHistory: [],
+            savedGkHistory: [],
             timerSeconds: 0
           }
         }
@@ -2169,6 +2177,10 @@
         t.speedData = t.speedData || {};
         t.history = Array.isArray(t.history) ? t.history : [];
         t.savedMatches = Array.isArray(t.savedMatches) ? t.savedMatches : [];
+        t.savedPerfHistory = Array.isArray(t.savedPerfHistory) ? t.savedPerfHistory : [];
+        t.savedCondHistory = Array.isArray(t.savedCondHistory) ? t.savedCondHistory : [];
+        t.savedSpeedHistory = Array.isArray(t.savedSpeedHistory) ? t.savedSpeedHistory : [];
+        t.savedGkHistory = Array.isArray(t.savedGkHistory) ? t.savedGkHistory : [];
         t.timerSeconds = typeof t.timerSeconds === 'number' ? t.timerSeconds : 0;
         t.schedule = Array.isArray(t.schedule) ? t.schedule : [];
         if (!t.attendance || typeof t.attendance !== 'object') {
@@ -2502,6 +2514,143 @@
 
 
 
+      var activeHistoryScope = 'match';
+
+      function getHistoryScopeMeta(scope) {
+        if (scope === 'perf') return { key: 'savedPerfHistory', label: 'Performans Karnesi Geçmişi', backView: 'perf', resetMsg: 'Performans Karnesi geçmişe kaydedildi ve sayaçlar sıfırlandı', saveTitle: 'Performans Karnesini Kaydet & Sıfırla', saveBody: 'Mevcut <strong>Performans Karnesi</strong> verileri kendi geçmiş listesine kaydedilecek ve yalnızca performans kriter sayaçları sıfırlanacaktır (Kondüsyon ve Sürat test puanlarınız korunur).', saveBtn: 'Kaydet ve Sıfırla' };
+        if (scope === 'cond') return { key: 'savedCondHistory', label: 'Kondüsyon Geçmişi', backView: 'cond', resetMsg: 'Kondüsyon verileri geçmişe kaydedildi ve sıfırlandı', saveTitle: 'Kondüsyon Testini Kaydet & Sıfırla', saveBody: 'Mevcut <strong>Kondüsyon</strong> test sonuçları kendi geçmiş listesine kaydedilecek ve tablo yeni test için sıfırlanacaktır.', saveBtn: 'Kaydet ve Sıfırla' };
+        if (scope === 'speed') return { key: 'savedSpeedHistory', label: 'Sürat Geçmişi', backView: 'speed', resetMsg: 'Sürat verileri geçmişe kaydedildi ve sıfırlandı', saveTitle: 'Sürat Testini Kaydet & Sıfırla', saveBody: 'Mevcut <strong>Sürat</strong> test sonuçları kendi geçmiş listesine kaydedilecek ve tablo yeni test için sıfırlanacaktır.', saveBtn: 'Kaydet ve Sıfırla' };
+        if (scope === 'gk') return { key: 'savedGkHistory', label: 'Kaleciler Geçmişi', backView: 'gk', resetMsg: 'Kaleciler verileri geçmişe kaydedildi ve sayaçlar sıfırlandı', saveTitle: 'Kaleciler Karnesini Kaydet & Sıfırla', saveBody: 'Mevcut <strong>Kaleciler</strong> verileri kendi geçmiş listesine kaydedilecek ve yalnızca kaleci kriter sayaçları sıfırlanacaktır (Kondüsyon ve Sürat puanlarınız korunur).', saveBtn: 'Kaydet ve Sıfırla' };
+        return { key: 'savedMatches', label: 'Müsabaka Analizi Geçmişi', backView: 'table', resetMsg: 'Maç Geçmişe kaydedildi ve sayaç sıfırlandı', saveTitle: 'Maçı Kaydet & Sıfırla', saveBody: 'Mevcut maç (<strong id="saveResetMatchName" style="color:var(--text);"></strong>) tüm oyuncu istatistikleriyle birlikte <strong>Müsabaka Analizi Geçmişi</strong> sekmesine kaydedilecek, ardından yeni maç için sayaçlar ve süre sıfırlanacaktır.', saveBtn: 'Kaydet ve Yeni Maça Geç' };
+      }
+
+      function getCurrentHistoryList(scope) {
+        var meta = getHistoryScopeMeta(scope || activeHistoryScope);
+        if (!Array.isArray(state[meta.key])) state[meta.key] = [];
+        return state[meta.key];
+      }
+
+      function setCurrentHistoryList(list, scope) {
+        var meta = getHistoryScopeMeta(scope || activeHistoryScope);
+        state[meta.key] = list;
+      }
+
+      function getScopeForViewMode(mode) {
+        if (mode === 'perf') return 'perf';
+        if (mode === 'cond') return 'cond';
+        if (mode === 'speed') return 'speed';
+        if (mode === 'gk') return 'gk';
+        return 'match';
+      }
+
+      function buildScopedSnapshot(scope) {
+        var now = new Date();
+        var dateStr = now.toLocaleDateString('tr-TR') + ' ' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+        var id = 'h_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+        var teamLabel = state.name || '';
+        if (scope === 'match') {
+          return buildCurrentSnapshot();
+        }
+        if (scope === 'perf' || scope === 'gk') {
+          var isGk = scope === 'gk';
+          var list = isGk ? getOrderedGkPlayers() : getOrderedPerfPlayers();
+          var crList = isGk ? (state.gkCriteria || []) : (state.perfCriteria || []);
+          var bucket = isGk ? 'gkCounts' : 'perfCounts';
+          var criteria = [
+            { name: 'Kondüsyon', negative: false },
+            { name: 'Sürat', negative: false }
+          ];
+          for (var c = 0; c < crList.length; c++) {
+            criteria.push({ name: crList[c].name, negative: !!crList[c].negative });
+          }
+          var rows = [];
+          for (var p = 0; p < list.length; p++) {
+            var pl = list[p];
+            var cs = getCondScore(pl.id);
+            var ss = getSpeedScore(pl.id);
+            var vals = [cs === null ? 0 : cs, ss === null ? 0 : ss];
+            for (var k = 0; k < crList.length; k++) {
+              vals.push(getBucketCount(bucket, pl.id, crList[k].id));
+            }
+            var total = isGk ? getGkTotal(pl.id) : getPerfTotal(pl.id);
+            rows.push({ id: pl.id, no: pl.no || '', name: pl.name, values: vals, total: total });
+          }
+          return {
+            id: id,
+            title: teamLabel + ' · ' + (isGk ? 'Kaleciler' : 'Performans Karnesi'),
+            dateStr: dateStr,
+            durationStr: '—',
+            criteria: criteria,
+            rows: rows
+          };
+        }
+        if (scope === 'cond') {
+          var cList = getOrderedByKey('condOrder');
+          var ceList = state.condExtraCriteria || [];
+          var cCrit = [
+            { name: 'Mekik', negative: false },
+            { name: 'Metre', negative: false },
+            { name: 'Derece', negative: false },
+            { name: 'Durum', negative: false, isText: true }
+          ];
+          for (var ci = 0; ci < ceList.length; ci++) cCrit.push({ name: ceList[ci].name, negative: !!ceList[ci].negative });
+          var cRows = [];
+          for (var i = 0; i < cList.length; i++) {
+            var cp = cList[i];
+            var cSum = getCondSummary(cp.id);
+            var stLbl = cSum.res.score === null ? '—' : calcScoreStatus(cSum.res.score).label;
+            var cv = [
+              cSum.raw === '' ? '—' : cSum.raw,
+              cSum.res.meters === '' ? '—' : cSum.res.meters,
+              cSum.res.score === null ? '—' : cSum.res.score,
+              stLbl
+            ];
+            for (var ck = 0; ck < ceList.length; ck++) cv.push(getBucketCount('condExtraCounts', cp.id, ceList[ck].id));
+            cRows.push({ id: cp.id, no: cp.no || '', name: cp.name, values: cv, total: cSum.hasVal ? cSum.total : 0 });
+          }
+          return {
+            id: id,
+            title: teamLabel + ' · Kondüsyon Testi',
+            dateStr: dateStr,
+            durationStr: '—',
+            criteria: cCrit,
+            rows: cRows
+          };
+        }
+        if (scope === 'speed') {
+          var sList = getOrderedByKey('speedOrder');
+          var seList = state.speedExtraCriteria || [];
+          var sCrit = [
+            { name: 'Saniye', negative: false },
+            { name: 'Puan', negative: false },
+            { name: 'Durum', negative: false, isText: true }
+          ];
+          for (var si = 0; si < seList.length; si++) sCrit.push({ name: seList[si].name, negative: !!seList[si].negative });
+          var sRows = [];
+          for (var j = 0; j < sList.length; j++) {
+            var sp = sList[j];
+            var sSum = getSpeedSummary(sp.id);
+            var sstLbl = sSum.score === null ? '—' : calcScoreStatus(sSum.score).label;
+            var sv = [
+              sSum.raw === '' ? '—' : sSum.raw,
+              sSum.score === null ? '—' : sSum.score,
+              sstLbl
+            ];
+            for (var sk = 0; sk < seList.length; sk++) sv.push(getBucketCount('speedExtraCounts', sp.id, seList[sk].id));
+            sRows.push({ id: sp.id, no: sp.no || '', name: sp.name, values: sv, total: sSum.hasVal ? sSum.total : 0 });
+          }
+          return {
+            id: id,
+            title: teamLabel + ' · Sürat Testi',
+            dateStr: dateStr,
+            durationStr: '—',
+            criteria: sCrit,
+            rows: sRows
+          };
+        }
+        return null;
+      }
+
       function render(flashPlayerId, flashCriterionId, isPlus) {
         document.getElementById('teamYildizlarBtn').classList.toggle('active', root.activeTeamId === 'yildizlar');
         document.getElementById('teamKucuklerBtn').classList.toggle('active', root.activeTeamId === 'kucukler');
@@ -2516,10 +2665,13 @@
         squadBtn.classList.toggle('active', root.viewMode === 'squad');
         squadBtn.style.display = root.viewMode === 'squad' ? 'none' : '';
         squadBtn.textContent = 'Kadro (' + getActivePlayers().length + '/' + state.players.length + ')';
+        if (root.viewMode !== 'history' && root.viewMode !== 'home' && root.viewMode !== 'squad' && root.viewMode !== 'permit' && root.viewMode !== 'calendar' && root.viewMode !== 'attendance') {
+          activeHistoryScope = getScopeForViewMode(root.viewMode);
+        }
         var histBtn = document.getElementById('viewHistoryBtn');
         histBtn.classList.toggle('active', root.viewMode === 'history');
         histBtn.style.display = root.viewMode === 'history' ? 'none' : '';
-        histBtn.textContent = 'Geçmiş (' + state.savedMatches.length + ')';
+        histBtn.textContent = 'Geçmiş (' + getCurrentHistoryList(activeHistoryScope).length + ')';
         var perfBtn = document.getElementById('viewPerfBtn');
         perfBtn.classList.toggle('active', root.viewMode === 'perf');
         perfBtn.style.display = root.viewMode === 'perf' ? 'none' : '';
@@ -3520,25 +3672,34 @@
       }
 
       function renderHistoryView(container) {
-        if (!state.savedMatches.length) {
+        var meta = getHistoryScopeMeta(activeHistoryScope);
+        var histList = getCurrentHistoryList(activeHistoryScope);
+        var scopeHeader = '<div class="history-detail-bar" style="margin-bottom:4px;">' +
+          '<div class="history-title">' + escapeHtml(meta.label) + ' (' + histList.length + ') <span style="font-size:10px; color:var(--muted); font-weight:500;">v21</span></div>' +
+          '<button class="btn" style="padding:5px 10px; font-size:12px;" type="button" data-hist-back="' + meta.backView + '">← Sayfaya Dön</button>' +
+          '</div>';
+        if (!histList.length) {
           expandedMatchId = null;
-          container.innerHTML = '<div class="empty-state"><p style="margin:0 0 8px; font-weight:700; color:var(--text);">Henüz kaydedilmiş maç yok</p><p style="margin:0; font-size:13px;">Maç bittiğinde üstteki <strong>Kaydet &amp; Sıfırla</strong> düğmesine basarak maçı buraya kaydedebilirsiniz.</p></div>';
+          container.innerHTML = scopeHeader + '<div class="empty-state"><p style="margin:0 0 8px; font-weight:700; color:var(--text);">Henüz kayıt yok</p><p style="margin:0; font-size:13px;">İlgili sayfada üstteki <strong>Kaydet &amp; Sıfırla</strong> düğmesine basarak bu sayfanın geçmişini oluşturabilirsiniz.</p></div>';
           return;
         }
         if (expandedMatchId) {
           var selMatch = null;
-          for (var s = 0; s < state.savedMatches.length; s++) {
-            if (state.savedMatches[s].id === expandedMatchId) {
-              selMatch = state.savedMatches[s];
+          for (var s = 0; s < histList.length; s++) {
+            if (histList[s].id === expandedMatchId) {
+              selMatch = histList[s];
               break;
             }
           }
           if (selMatch) {
+            var metaLine = selMatch.durationStr && selMatch.durationStr !== '—'
+              ? escapeHtml(selMatch.dateStr) + ' · Süre: ' + escapeHtml(selMatch.durationStr)
+              : escapeHtml(selMatch.dateStr);
             var dhtml = '<div class="history-detail-shell">' +
               '<div class="history-detail-bar">' +
                 '<div style="min-width:0; flex:1;">' +
                   '<div class="history-title" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + escapeHtml(selMatch.title) + '</div>' +
-                  '<div class="history-meta">' + escapeHtml(selMatch.dateStr) + ' · Süre: ' + escapeHtml(selMatch.durationStr) + '</div>' +
+                  '<div class="history-meta">' + metaLine + '</div>' +
                 '</div>' +
                 '<div class="history-actions">' +
                   '<button class="btn" style="padding:5px 10px; font-size:12px;" type="button" data-hist-toggle="' + escapeHtml(selMatch.id) + '">← Geçmişe Dön</button>' +
@@ -3552,14 +3713,15 @@
             dhtml += '<th>Toplam Puan</th></tr></thead><tbody>';
             for (var r2 = 0; r2 < selMatch.rows.length; r2++) {
               var row = selMatch.rows[r2];
-              var rScore = getRowScore(selMatch.criteria, row.values);
+              var rScore = (typeof row.total === 'number') ? row.total : getRowScore(selMatch.criteria, row.values);
               dhtml += '<tr><td><div class="player-cell">' +
                 '<span class="seq-num">' + (r2 + 1) + '.</span>' +
                 (row.no ? '<span class="jersey">' + escapeHtml(row.no) + '</span>' : '') +
                 '<span class="player-name">' + escapeHtml(row.name) + '</span>' +
                 '</div></td>';
               for (var v = 0; v < selMatch.criteria.length; v++) {
-                dhtml += '<td>' + (row.values[v] || 0) + '</td>';
+                var rawVal = row.values[v];
+                dhtml += '<td>' + escapeHtml(rawVal === undefined || rawVal === null ? 0 : rawVal) + '</td>';
               }
               dhtml += '<td style="font-weight:800; color:' + (rScore > 0 ? 'var(--accent)' : (rScore < 0 ? '#fca5a5' : 'var(--muted)')) + ';">' + rScore + '</td></tr>';
             }
@@ -3570,13 +3732,16 @@
             expandedMatchId = null;
           }
         }
-        var html = '<div class="history-list">';
-        for (var i = 0; i < state.savedMatches.length; i++) {
-          var m = state.savedMatches[i];
+        var html = '<div class="history-list">' + scopeHeader;
+        for (var i = 0; i < histList.length; i++) {
+          var m = histList[i];
+          var mMeta = m.durationStr && m.durationStr !== '—'
+            ? escapeHtml(m.dateStr) + ' · Süre: ' + escapeHtml(m.durationStr)
+            : escapeHtml(m.dateStr);
           html += '<div class="history-card">';
           html += '<div class="history-head"><div>' +
             '<div class="history-title">' + escapeHtml(m.title) + '</div>' +
-            '<div class="history-meta">' + escapeHtml(m.dateStr) + ' · Süre: ' + escapeHtml(m.durationStr) + '</div>' +
+            '<div class="history-meta">' + mMeta + '</div>' +
             '</div><div class="history-actions">' +
             '<button class="btn" style="padding:5px 9px; font-size:12px;" type="button" data-hist-toggle="' + escapeHtml(m.id) + '">Detay</button>' +
             '<button class="btn btn-primary" style="padding:5px 9px; font-size:12px;" type="button" data-hist-csv="' + escapeHtml(m.id) + '">CSV</button>' +
@@ -3586,11 +3751,17 @@
           html += '<div class="history-chips">';
           for (var c = 0; c < m.criteria.length; c++) {
             var cr = m.criteria[c];
+            if (cr.isText) continue;
             var tot = 0;
+            var anyNum = false;
             for (var r = 0; r < m.rows.length; r++) {
-              tot += (m.rows[r].values[c] || 0);
+              var num = Number(m.rows[r].values[c]);
+              if (!isNaN(num)) { tot += num; anyNum = true; }
             }
-            html += '<span class="stat-chip' + (cr.negative ? ' neg' : '') + '">' + escapeHtml(cr.name) + ':<strong>' + tot + '</strong></span>';
+            if (anyNum) {
+              var totTxt = Number.isInteger(tot) ? String(tot) : tot.toFixed(1);
+              html += '<span class="stat-chip' + (cr.negative ? ' neg' : '') + '">' + escapeHtml(cr.name) + ':<strong>' + totTxt + '</strong></span>';
+            }
           }
           html += '</div></div>';
         }
@@ -3649,12 +3820,21 @@
           render();
           return;
         }
+        var histBackBtn = e.target.closest('button[data-hist-back]');
+        if (histBackBtn) {
+          expandedMatchId = null;
+          root.viewMode = histBackBtn.getAttribute('data-hist-back') || 'table';
+          saveState();
+          render();
+          return;
+        }
         var csvBtn = e.target.closest('button[data-hist-csv]');
         if (csvBtn) {
           var mid = csvBtn.getAttribute('data-hist-csv');
-          for (var i = 0; i < state.savedMatches.length; i++) {
-            if (state.savedMatches[i].id === mid) {
-              downloadMatchCsv(state.savedMatches[i]);
+          var cHist = getCurrentHistoryList(activeHistoryScope);
+          for (var i = 0; i < cHist.length; i++) {
+            if (cHist[i].id === mid) {
+              downloadMatchCsv(cHist[i]);
               break;
             }
           }
@@ -3663,7 +3843,8 @@
         var delBtn = e.target.closest('button[data-hist-del]');
         if (delBtn) {
           var did = delBtn.getAttribute('data-hist-del');
-          state.savedMatches = state.savedMatches.filter(function (m) { return m.id !== did; });
+          var dHist = getCurrentHistoryList(activeHistoryScope).filter(function (m) { return m.id !== did; });
+          setCurrentHistoryList(dHist, activeHistoryScope);
           if (expandedMatchId === did) expandedMatchId = null;
           saveState();
           render();
@@ -4141,6 +4322,10 @@
       });
 
       document.getElementById('viewHistoryBtn').addEventListener('click', function () {
+        expandedMatchId = null;
+        if (root.viewMode !== 'history' && root.viewMode !== 'home' && root.viewMode !== 'squad' && root.viewMode !== 'permit' && root.viewMode !== 'calendar' && root.viewMode !== 'attendance') {
+          activeHistoryScope = getScopeForViewMode(root.viewMode);
+        }
         root.viewMode = 'history';
         saveState();
         render();
@@ -4221,7 +4406,16 @@
       document.getElementById('openCriteriaBtn').addEventListener('click', function () { openModal('criteriaModal'); });
       document.getElementById('openResetBtn').addEventListener('click', function () { openModal('resetModal'); });
       document.getElementById('openSaveResetBtn').addEventListener('click', function () {
-        document.getElementById('saveResetMatchName').textContent = state.matchTitle || 'Takım Maç Analizi';
+        var srScope = getScopeForViewMode(root.viewMode);
+        var srMeta = getHistoryScopeMeta(srScope);
+        var tEl = document.getElementById('saveResetModalTitle');
+        var bBtn = document.getElementById('confirmSaveResetBtn');
+        var bodyP = document.querySelector('#saveResetModal .modal-body p');
+        if (tEl) tEl.textContent = srMeta.saveTitle;
+        if (bBtn) bBtn.textContent = srMeta.saveBtn;
+        if (bodyP) bodyP.innerHTML = srMeta.saveBody;
+        var mNameEl = document.getElementById('saveResetMatchName');
+        if (mNameEl) mNameEl.textContent = state.matchTitle || 'Takım Maç Analizi';
         openModal('saveResetModal');
       });
 
@@ -4621,24 +4815,46 @@
       }
 
       document.getElementById('confirmSaveResetBtn').addEventListener('click', function () {
-        if (!state.players.length || !state.criteria.length) {
-          showToast('Kaydedilecek oyuncu veya kriter yok');
+        var srScope = getScopeForViewMode(root.viewMode);
+        var srMeta = getHistoryScopeMeta(srScope);
+        if (!state.players.length) {
+          showToast('Kaydedilecek oyuncu yok');
           return;
         }
-        var snap = buildCurrentSnapshot();
-        state.savedMatches.unshift(snap);
-        state.counts = {};
-        state.history = [];
-        if (timerInterval) {
-          clearInterval(timerInterval);
-          timerInterval = null;
-          timerRunning = false;
+        if (srScope === 'match' && !state.criteria.length) {
+          showToast('Kaydedilecek kriter yok');
+          return;
         }
-        state.timerSeconds = 0;
+        var snap = buildScopedSnapshot(srScope);
+        if (!snap) return;
+        var targetList = getCurrentHistoryList(srScope);
+        targetList.unshift(snap);
+        setCurrentHistoryList(targetList, srScope);
+        if (srScope === 'match') {
+          state.counts = {};
+          state.history = [];
+          if (timerInterval) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            timerRunning = false;
+          }
+          state.timerSeconds = 0;
+        } else if (srScope === 'perf') {
+          state.perfCounts = {};
+        } else if (srScope === 'gk') {
+          state.gkCounts = {};
+        } else if (srScope === 'cond') {
+          state.condValues = {};
+          state.condExtraCounts = {};
+        } else if (srScope === 'speed') {
+          state.speedValues = {};
+          state.speedExtraCounts = {};
+        }
+        activeHistoryScope = srScope;
         saveState();
         closeModal('saveResetModal');
         render();
-        showToast('Maç Geçmişe kaydedildi ve sayaç sıfırlandı');
+        showToast(srMeta.resetMsg);
       });
 
       function downloadLinesCsv(lines, filenamePrefix) {
