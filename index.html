@@ -1742,9 +1742,9 @@
       </div>
       <button id="openPlayersBtn" class="btn" type="button">+ Oyuncu</button>
       <button id="openCriteriaBtn" class="btn" type="button">+ Kriter</button>
-      <button id="openResetBtn" class="btn btn-danger" type="button">Sıfırla</button>
       <button id="exportCsvBtn" class="btn btn-primary" type="button">CSV İndir</button>
-      <button id="openSaveResetBtn" class="btn btn-save" type="button">Kaydet &amp; Sıfırla</button>
+      <button id="openSaveResetBtn" class="btn btn-save" type="button">Kaydet</button>
+      <button id="openResetBtn" class="btn btn-danger" type="button">Sıfırla</button>
     </div>
     <div class="perf-bar" role="group" aria-label="Performans ve test sayfaları">
       <button id="viewPerfBtn" class="btn-perf" type="button">Performans Karnesi</button>
@@ -2517,11 +2517,56 @@
       var activeHistoryScope = 'match';
 
       function getHistoryScopeMeta(scope) {
-        if (scope === 'perf') return { key: 'savedPerfHistory', label: 'Performans Karnesi Geçmişi', backView: 'perf', resetMsg: 'Performans Karnesi geçmişe kaydedildi ve sayaçlar sıfırlandı', saveTitle: 'Performans Karnesini Kaydet & Sıfırla', saveBody: 'Mevcut <strong>Performans Karnesi</strong> verileri kendi geçmiş listesine kaydedilecek ve yalnızca performans kriter sayaçları sıfırlanacaktır (Kondüsyon ve Sürat test puanlarınız korunur).', saveBtn: 'Kaydet ve Sıfırla' };
-        if (scope === 'cond') return { key: 'savedCondHistory', label: 'Kondüsyon Geçmişi', backView: 'cond', resetMsg: 'Kondüsyon verileri geçmişe kaydedildi ve sıfırlandı', saveTitle: 'Kondüsyon Testini Kaydet & Sıfırla', saveBody: 'Mevcut <strong>Kondüsyon</strong> test sonuçları kendi geçmiş listesine kaydedilecek ve tablo yeni test için sıfırlanacaktır.', saveBtn: 'Kaydet ve Sıfırla' };
-        if (scope === 'speed') return { key: 'savedSpeedHistory', label: 'Sürat Geçmişi', backView: 'speed', resetMsg: 'Sürat verileri geçmişe kaydedildi ve sıfırlandı', saveTitle: 'Sürat Testini Kaydet & Sıfırla', saveBody: 'Mevcut <strong>Sürat</strong> test sonuçları kendi geçmiş listesine kaydedilecek ve tablo yeni test için sıfırlanacaktır.', saveBtn: 'Kaydet ve Sıfırla' };
-        if (scope === 'gk') return { key: 'savedGkHistory', label: 'Kaleciler Geçmişi', backView: 'gk', resetMsg: 'Kaleciler verileri geçmişe kaydedildi ve sayaçlar sıfırlandı', saveTitle: 'Kaleciler Karnesini Kaydet & Sıfırla', saveBody: 'Mevcut <strong>Kaleciler</strong> verileri kendi geçmiş listesine kaydedilecek ve yalnızca kaleci kriter sayaçları sıfırlanacaktır (Kondüsyon ve Sürat puanlarınız korunur).', saveBtn: 'Kaydet ve Sıfırla' };
-        return { key: 'savedMatches', label: 'Müsabaka Analizi Geçmişi', backView: 'table', resetMsg: 'Maç Geçmişe kaydedildi ve sayaç sıfırlandı', saveTitle: 'Maçı Kaydet & Sıfırla', saveBody: 'Mevcut maç (<strong id="saveResetMatchName" style="color:var(--text);"></strong>) tüm oyuncu istatistikleriyle birlikte <strong>Müsabaka Analizi Geçmişi</strong> sekmesine kaydedilecek, ardından yeni maç için sayaçlar ve süre sıfırlanacaktır.', saveBtn: 'Kaydet ve Yeni Maça Geç' };
+        if (scope === 'perf') return {
+          key: 'savedPerfHistory', label: 'Performans Karnesi Geçmişi', backView: 'perf',
+          saveMsg: 'Performans Karnesi geçmişe kaydedildi',
+          saveTitle: 'Performans Karnesini Kaydet',
+          saveBody: 'Mevcut <strong>Performans Karnesi</strong> verileri kendi geçmiş listesine kaydedilecektir. Tablodaki verileriniz sıfırlanmaz.',
+          saveBtn: 'Kaydet',
+          resetTitle: 'Performans Karnesini Sıfırla',
+          resetBody: 'Oyuncu listeniz, Kondüsyon ve Sürat puanlarınız korunur; yalnızca <strong>Performans Karnesi</strong> kriter sayaçları sıfırlanır. Devam etmek istiyor musunuz?',
+          resetMsg: 'Performans Karnesi sayaçları sıfırlandı'
+        };
+        if (scope === 'cond') return {
+          key: 'savedCondHistory', label: 'Kondüsyon Geçmişi', backView: 'cond',
+          saveMsg: 'Kondüsyon verileri geçmişe kaydedildi',
+          saveTitle: 'Kondüsyon Testini Kaydet',
+          saveBody: 'Mevcut <strong>Kondüsyon</strong> test sonuçları kendi geçmiş listesine kaydedilecektir. Tablodaki verileriniz sıfırlanmaz.',
+          saveBtn: 'Kaydet',
+          resetTitle: 'Kondüsyon Testini Sıfırla',
+          resetBody: 'Oyuncu listeniz korunur; yalnızca <strong>Kondüsyon</strong> mekik sayıları ve ek kriter sayaçları sıfırlanır. Devam etmek istiyor musunuz?',
+          resetMsg: 'Kondüsyon verileri sıfırlandı'
+        };
+        if (scope === 'speed') return {
+          key: 'savedSpeedHistory', label: 'Sürat Geçmişi', backView: 'speed',
+          saveMsg: 'Sürat verileri geçmişe kaydedildi',
+          saveTitle: 'Sürat Testini Kaydet',
+          saveBody: 'Mevcut <strong>Sürat</strong> test sonuçları kendi geçmiş listesine kaydedilecektir. Tablodaki verileriniz sıfırlanmaz.',
+          saveBtn: 'Kaydet',
+          resetTitle: 'Sürat Testini Sıfırla',
+          resetBody: 'Oyuncu listeniz korunur; yalnızca <strong>Sürat</strong> süreleri ve ek kriter sayaçları sıfırlanır. Devam etmek istiyor musunuz?',
+          resetMsg: 'Sürat verileri sıfırlandı'
+        };
+        if (scope === 'gk') return {
+          key: 'savedGkHistory', label: 'Kaleciler Geçmişi', backView: 'gk',
+          saveMsg: 'Kaleciler verileri geçmişe kaydedildi',
+          saveTitle: 'Kaleciler Karnesini Kaydet',
+          saveBody: 'Mevcut <strong>Kaleciler</strong> verileri kendi geçmiş listesine kaydedilecektir. Tablodaki verileriniz sıfırlanmaz.',
+          saveBtn: 'Kaydet',
+          resetTitle: 'Kaleciler Karnesini Sıfırla',
+          resetBody: 'Oyuncu listeniz, Kondüsyon ve Sürat puanlarınız korunur; yalnızca <strong>Kaleciler</strong> kriter sayaçları sıfırlanır. Devam etmek istiyor musunuz?',
+          resetMsg: 'Kaleciler sayaçları sıfırlandı'
+        };
+        return {
+          key: 'savedMatches', label: 'Müsabaka Analizi Geçmişi', backView: 'table',
+          saveMsg: 'Maç geçmişe kaydedildi',
+          saveTitle: 'Maçı Kaydet',
+          saveBody: 'Mevcut maç (<strong id="saveResetMatchName" style="color:var(--text);"></strong>) tüm oyuncu istatistikleriyle birlikte <strong>Müsabaka Analizi Geçmişi</strong> sekmesine kaydedilecektir. Tablodaki sayılar sıfırlanmaz.',
+          saveBtn: 'Kaydet',
+          resetTitle: 'Maç Verilerini Sıfırla',
+          resetBody: 'Oyuncu listeniz ve kriterleriniz korunur; yalnızca <strong>Müsabaka Analizi</strong> sayıları ve maç süresi sıfırlanır. Devam etmek istiyor musunuz?',
+          resetMsg: 'Maç sayıları sıfırlandı'
+        };
       }
 
       function getCurrentHistoryList(scope) {
@@ -3675,12 +3720,12 @@
         var meta = getHistoryScopeMeta(activeHistoryScope);
         var histList = getCurrentHistoryList(activeHistoryScope);
         var scopeHeader = '<div class="history-detail-bar" style="margin-bottom:4px;">' +
-          '<div class="history-title">' + escapeHtml(meta.label) + ' (' + histList.length + ') <span style="font-size:10px; color:var(--muted); font-weight:500;">v21</span></div>' +
+          '<div class="history-title">' + escapeHtml(meta.label) + ' (' + histList.length + ') <span style="font-size:10px; color:var(--muted); font-weight:500;">v22</span></div>' +
           '<button class="btn" style="padding:5px 10px; font-size:12px;" type="button" data-hist-back="' + meta.backView + '">← Sayfaya Dön</button>' +
           '</div>';
         if (!histList.length) {
           expandedMatchId = null;
-          container.innerHTML = scopeHeader + '<div class="empty-state"><p style="margin:0 0 8px; font-weight:700; color:var(--text);">Henüz kayıt yok</p><p style="margin:0; font-size:13px;">İlgili sayfada üstteki <strong>Kaydet &amp; Sıfırla</strong> düğmesine basarak bu sayfanın geçmişini oluşturabilirsiniz.</p></div>';
+          container.innerHTML = scopeHeader + '<div class="empty-state"><p style="margin:0 0 8px; font-weight:700; color:var(--text);">Henüz kayıt yok</p><p style="margin:0; font-size:13px;">İlgili sayfada üstteki <strong>Kaydet</strong> düğmesine basarak bu sayfanın geçmişini oluşturabilirsiniz.</p></div>';
           return;
         }
         if (expandedMatchId) {
@@ -4404,7 +4449,15 @@
 
       document.getElementById('openPlayersBtn').addEventListener('click', function () { openModal('playersModal'); });
       document.getElementById('openCriteriaBtn').addEventListener('click', function () { openModal('criteriaModal'); });
-      document.getElementById('openResetBtn').addEventListener('click', function () { openModal('resetModal'); });
+      document.getElementById('openResetBtn').addEventListener('click', function () {
+        var rScope = getScopeForViewMode(root.viewMode);
+        var rMeta = getHistoryScopeMeta(rScope);
+        var rtEl = document.getElementById('resetModalTitle');
+        var rbP = document.querySelector('#resetModal .modal-body p');
+        if (rtEl) rtEl.textContent = rMeta.resetTitle;
+        if (rbP) rbP.innerHTML = rMeta.resetBody;
+        openModal('resetModal');
+      });
       document.getElementById('openSaveResetBtn').addEventListener('click', function () {
         var srScope = getScopeForViewMode(root.viewMode);
         var srMeta = getHistoryScopeMeta(srScope);
@@ -4710,18 +4763,32 @@
 
       // Reset Match Counts
       document.getElementById('confirmResetBtn').addEventListener('click', function () {
-        state.counts = {};
-        state.history = [];
-        if (timerInterval) {
-          clearInterval(timerInterval);
-          timerInterval = null;
-          timerRunning = false;
+        var rScope = getScopeForViewMode(root.viewMode);
+        var rMeta = getHistoryScopeMeta(rScope);
+        if (rScope === 'match') {
+          state.counts = {};
+          state.history = [];
+          if (timerInterval) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            timerRunning = false;
+          }
+          state.timerSeconds = 0;
+        } else if (rScope === 'perf') {
+          state.perfCounts = {};
+        } else if (rScope === 'gk') {
+          state.gkCounts = {};
+        } else if (rScope === 'cond') {
+          state.condValues = {};
+          state.condExtraCounts = {};
+        } else if (rScope === 'speed') {
+          state.speedValues = {};
+          state.speedExtraCounts = {};
         }
-        state.timerSeconds = 0;
         saveState();
         closeModal('resetModal');
         render();
-        showToast('Maç sayıları sıfırlandı');
+        showToast(rMeta.resetMsg);
       });
 
       // CSV Export (UTF-8 BOM for Excel Turkish characters)
@@ -4830,31 +4897,11 @@
         var targetList = getCurrentHistoryList(srScope);
         targetList.unshift(snap);
         setCurrentHistoryList(targetList, srScope);
-        if (srScope === 'match') {
-          state.counts = {};
-          state.history = [];
-          if (timerInterval) {
-            clearInterval(timerInterval);
-            timerInterval = null;
-            timerRunning = false;
-          }
-          state.timerSeconds = 0;
-        } else if (srScope === 'perf') {
-          state.perfCounts = {};
-        } else if (srScope === 'gk') {
-          state.gkCounts = {};
-        } else if (srScope === 'cond') {
-          state.condValues = {};
-          state.condExtraCounts = {};
-        } else if (srScope === 'speed') {
-          state.speedValues = {};
-          state.speedExtraCounts = {};
-        }
         activeHistoryScope = srScope;
         saveState();
         closeModal('saveResetModal');
         render();
-        showToast(srMeta.resetMsg);
+        showToast(srMeta.saveMsg);
       });
 
       function downloadLinesCsv(lines, filenamePrefix) {
