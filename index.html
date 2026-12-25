@@ -1701,6 +1701,214 @@
       margin: 5px 2px 0;
       text-align: center;
     }
+
+    /* Compact 2x6 Kart View + İlk 12 / Seçim Toggle */
+    .cards-shell {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 2px 0 8px;
+    }
+    .cards-mode-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .cards-mode-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      border-radius: 7px;
+      padding: 7px 10px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .cards-mode-btn.active {
+      background: var(--accent);
+      color: #052e16;
+    }
+    .cards-mode-btn.active-custom {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: rgba(56, 189, 248, 0.65);
+      color: #7dd3fc;
+    }
+    .cards-compact-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .compact-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3.5px solid #38bdf8;
+      border-radius: 10px;
+      padding: 6px 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.08s ease, border-color 0.12s ease;
+    }
+    .compact-card:active {
+      transform: scale(0.98);
+    }
+    .compact-card.cc-starter {
+      border-left-color: var(--accent);
+    }
+    .compact-card.cc-sub {
+      border-left-color: var(--warn);
+    }
+    .cc-head {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+    }
+    .cc-name {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+      min-width: 0;
+    }
+    .cc-role-dot {
+      font-size: 9px;
+      font-weight: 800;
+      padding: 1px 4px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+    .cc-role-dot.starter { background: var(--accent-soft); color: var(--accent); }
+    .cc-role-dot.sub { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
+    .cc-role-dot.extra { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; }
+    .cc-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 3px;
+    }
+    .cc-stat {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(51, 65, 85, 0.6);
+      border-radius: 5px;
+      padding: 2px 2px;
+      text-align: center;
+      line-height: 1.15;
+    }
+    .cc-stat.cc-puan {
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(16, 185, 129, 0.45);
+    }
+    .cc-stat.cc-neg .cc-val { color: #fca5a5; }
+    .cc-lbl {
+      display: block;
+      font-size: 8.5px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .cc-val {
+      display: block;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+    .cc-stat.cc-puan .cc-val { color: var(--accent); }
+    .cs-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      cursor: pointer;
+    }
+    .cs-item.selected {
+      border-color: rgba(56, 189, 248, 0.65);
+      background: rgba(56, 189, 248, 0.12);
+    }
+    .cs-badge {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 900;
+      border: 1.5px solid var(--border);
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+    .cs-item.selected .cs-badge {
+      background: #38bdf8;
+      border-color: #38bdf8;
+      color: #082f49;
+    }
+    .cs-quick-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .cscore-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .cscore-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .cscore-btns {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .cscore-minus {
+      width: 42px;
+      height: 40px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 20px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .cscore-plus {
+      min-width: 56px;
+      height: 40px;
+      border-radius: 9px;
+      border: 1px solid rgba(16, 185, 129, 0.5);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 18px;
+      font-weight: 900;
+      cursor: pointer;
+      font-variant-numeric: tabular-nums;
+    }
+    .cscore-plus.neg {
+      border-color: rgba(239, 68, 68, 0.5);
+      background: var(--danger-soft);
+      color: #fca5a5;
+    }
   </style>
   <meta name="theme-color" content="#071024" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -1899,6 +2107,45 @@
       <div class="modal-foot">
         <button class="btn" type="button" data-close="promoteConfirmModal">Vazgeç</button>
         <button id="confirmPromoteBtn" class="btn btn-primary" type="button">Evet, Terfi Ettir</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Kart Oyuncu Seçim Modalı (Tik Sırasına Göre) -->
+  <div id="cardSelectModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="cardSelectModalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <span id="cardSelectModalTitle">Kart Oyuncu Seçimi (Tik Sırasına Göre)</span>
+        <button class="btn-icon" type="button" data-close="cardSelectModal" aria-label="Kapat">✕</button>
+      </div>
+      <div class="modal-body" style="display:flex; flex-direction:column; gap:8px;">
+        <div class="cs-quick-row">
+          <button id="cardSelectAllBtn" class="btn" type="button">Tümünü Seç</button>
+          <button id="cardClearAllBtn" class="btn" type="button">Temizle</button>
+        </div>
+        <div style="font-size:11.5px; color:var(--muted);">Oyunculara dokunduğunuz sırayla 1, 2, 3... olarak sıralanır. Kadro ve İzin Belgesi etkilenmez.</div>
+        <div id="cardSelectList" style="display:flex; flex-direction:column; gap:6px; max-height:52vh; overflow-y:auto;"></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" type="button" data-close="cardSelectModal">Kapat</button>
+        <button id="cardSelectApplyBtn" class="btn btn-primary" type="button">Uygula</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Kart Hızlı Puanlama Modalı -->
+  <div id="cardScoreModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="cardScoreModalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <span id="cardScoreModalTitle">Oyuncu Puanlama</span>
+        <button class="btn-icon" type="button" data-close="cardScoreModal" aria-label="Kapat">✕</button>
+      </div>
+      <div class="modal-body" style="display:flex; flex-direction:column; gap:8px;">
+        <div id="cardScoreHeader" style="display:flex; justify-content:space-between; align-items:center; padding:4px 2px;"></div>
+        <div id="cardScoreCriteriaList" style="display:flex; flex-direction:column; gap:7px; max-height:55vh; overflow-y:auto;"></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-primary" type="button" data-close="cardScoreModal" style="width:100%;">Tamam</button>
       </div>
     </div>
   </div>
@@ -2181,6 +2428,8 @@
         t.savedCondHistory = Array.isArray(t.savedCondHistory) ? t.savedCondHistory : [];
         t.savedSpeedHistory = Array.isArray(t.savedSpeedHistory) ? t.savedSpeedHistory : [];
         t.savedGkHistory = Array.isArray(t.savedGkHistory) ? t.savedGkHistory : [];
+        t.cardMode = (t.cardMode === 'custom') ? 'custom' : 'ilk12';
+        t.cardSelectedIds = Array.isArray(t.cardSelectedIds) ? t.cardSelectedIds : [];
         t.timerSeconds = typeof t.timerSeconds === 'number' ? t.timerSeconds : 0;
         t.schedule = Array.isArray(t.schedule) ? t.schedule : [];
         if (!t.attendance || typeof t.attendance !== 'object') {
@@ -2907,33 +3156,51 @@
             newWrap.scrollTop = savedTop;
           }
         } else {
-          var cardsHtml = '<div class="cards-list">';
-          for (var i = 0; i < activePlayers.length; i++) {
-            var player = activePlayers[i];
-            var isCStarter = player.role === 'starter';
-            cardsHtml += '<div class="player-card ' + (isCStarter ? 'card-starter' : 'card-sub') + '"><div class="card-header"><div class="player-cell">';
-            cardsHtml += '<span class="seq-num">' + (i + 1) + '.</span>';
-            if (player.no !== '') {
-              cardsHtml += '<span class="jersey">' + escapeHtml(player.no) + '</span>';
+          var isCustomMode = state.cardMode === 'custom';
+          var selIds = Array.isArray(state.cardSelectedIds) ? state.cardSelectedIds : [];
+          var cardPlayers = isCustomMode
+            ? getCardCustomPlayers()
+            : activePlayers;
+          var cardsHtml = '<div class="cards-shell">' +
+            '<div class="cards-mode-bar">' +
+              '<button type="button" class="cards-mode-btn' + (!isCustomMode ? ' active' : '') + '" data-card-mode="ilk12">İlk 12</button>' +
+              '<button type="button" class="cards-mode-btn' + (isCustomMode ? ' active-custom' : '') + '" data-open-card-select="1">Seçim (' + selIds.length + ')</button>' +
+            '</div>';
+          if (!cardPlayers.length) {
+            cardsHtml += '<div class="empty-state"><p style="margin:0 0 10px;">Henüz kart oyuncusu seçilmedi.</p><button class="btn btn-primary" type="button" data-open-card-select="1">Oyuncu Seç</button></div>';
+          } else {
+            cardsHtml += '<div class="cards-compact-grid">';
+            for (var i = 0; i < cardPlayers.length; i++) {
+              var player = cardPlayers[i];
+              var isCStarter = player.role === 'starter';
+              var isCSub = player.role === 'sub';
+              var ccRoleCls = isCStarter ? 'cc-starter' : (isCSub ? 'cc-sub' : '');
+              var dotCls = isCStarter ? 'starter' : (isCSub ? 'sub' : 'extra');
+              var dotTxt = isCStarter ? 'İLK 5' : (isCSub ? 'YDK' : 'EK');
+              var cScore = getPlayerScore(player.id);
+              cardsHtml += '<div class="compact-card ' + ccRoleCls + '" data-card-score-pid="' + escapeHtml(player.id) + '">' +
+                '<div class="cc-head">' +
+                  '<span class="seq-num" style="font-size:10px; min-width:14px;">' + (i + 1) + '.</span>' +
+                  (player.no !== '' ? '<span class="jersey" style="font-size:10px; padding:1px 4px;">' + escapeHtml(player.no) + '</span>' : '') +
+                  '<span class="cc-name">' + escapeHtml(player.name) + '</span>' +
+                  '<span class="cc-role-dot ' + dotCls + '">' + dotTxt + '</span>' +
+                '</div>' +
+                '<div class="cc-stats-grid">';
+              for (var j = 0; j < state.criteria.length; j++) {
+                var crit = state.criteria[j];
+                var v = getCount(player.id, crit.id);
+                var negCls = (crit.negative && v > 0) ? ' cc-neg' : '';
+                cardsHtml += '<div class="cc-stat' + negCls + '">' +
+                  '<span class="cc-lbl">' + escapeHtml(shortCritLabel(crit.name)) + '</span>' +
+                  '<span class="cc-val">' + v + '</span>' +
+                '</div>';
+              }
+              cardsHtml += '<div class="cc-stat cc-puan">' +
+                '<span class="cc-lbl">Puan</span>' +
+                '<span class="cc-val">' + cScore + '</span>' +
+              '</div></div></div>';
             }
-            cardsHtml += '<div class="player-info"><span class="player-name" style="font-size:15px;">' + escapeHtml(player.name) + '</span>';
-            cardsHtml += '<span class="player-pos">' + (isCStarter ? '<span style="color:var(--accent);">İLK 5</span>' : '<span style="color:#fbbf24;">YEDEK</span>') + (player.pos ? ' · ' + escapeHtml(player.pos) : '') + '</span>';
-            var cScore = getPlayerScore(player.id);
-            var cCls = 'card-score-badge' + (cScore > 0 ? ' pos' : (cScore < 0 ? ' neg' : ''));
-            cardsHtml += '</div></div><span class="' + cCls + '">Puan: ' + cScore + '</span></div>';
-            cardsHtml += '<div class="card-grid">';
-            for (var j = 0; j < state.criteria.length; j++) {
-              var crit = state.criteria[j];
-              var v = getCount(player.id, crit.id);
-              var plusCls = 'card-plus' + (crit.negative ? ' neg-stat' : '');
-              cardsHtml += '<div class="card-stat-btn">' +
-                '<div class="card-stat-label">' + escapeHtml(crit.name) + '</div>' +
-                '<div class="card-stat-controls">' +
-                '<button class="card-minus" type="button" data-action="dec" data-p="' + escapeHtml(player.id) + '" data-c="' + escapeHtml(crit.id) + '">−</button>' +
-                '<button class="' + plusCls + '" type="button" data-action="inc" data-p="' + escapeHtml(player.id) + '" data-c="' + escapeHtml(crit.id) + '">' + v + '</button>' +
-                '</div></div>';
-            }
-            cardsHtml += '</div></div>';
+            cardsHtml += '</div>';
           }
           cardsHtml += '</div>';
           container.innerHTML = cardsHtml;
@@ -3720,7 +3987,7 @@
         var meta = getHistoryScopeMeta(activeHistoryScope);
         var histList = getCurrentHistoryList(activeHistoryScope);
         var scopeHeader = '<div class="history-detail-bar" style="margin-bottom:4px;">' +
-          '<div class="history-title">' + escapeHtml(meta.label) + ' (' + histList.length + ') <span style="font-size:10px; color:var(--muted); font-weight:500;">v22</span></div>' +
+          '<div class="history-title">' + escapeHtml(meta.label) + ' (' + histList.length + ') <span style="font-size:10px; color:var(--muted); font-weight:500;">v23</span></div>' +
           '<button class="btn" style="padding:5px 10px; font-size:12px;" type="button" data-hist-back="' + meta.backView + '">← Sayfaya Dön</button>' +
           '</div>';
         if (!histList.length) {
@@ -5386,6 +5653,144 @@
       });
 
       render();
+
+      var activeScorePlayerId = null;
+
+      function shortCritLabel(name) {
+        var s = String(name || '').trim();
+        if (s === 'Final Pası') return 'Final P.';
+        if (s === 'Top Kapma') return 'T.Kapma';
+        if (s === 'Top Kaptırma') return 'T.Kaptır';
+        return s;
+      }
+
+      function getCardCustomPlayers() {
+        var ids = Array.isArray(state.cardSelectedIds) ? state.cardSelectedIds : [];
+        var res = [];
+        for (var i = 0; i < ids.length; i++) {
+          var p = findName(state.players, ids[i]);
+          if (p) res.push(p);
+        }
+        state.cardSelectedIds = res.map(function (p) { return p.id; });
+        return res;
+      }
+
+      function renderCardSelectModal() {
+        var listEl = document.getElementById('cardSelectList');
+        if (!listEl) return;
+        var ids = Array.isArray(state.cardSelectedIds) ? state.cardSelectedIds : [];
+        var html = '';
+        for (var i = 0; i < state.players.length; i++) {
+          var p = state.players[i];
+          var orderIdx = ids.indexOf(p.id);
+          var isSel = orderIdx !== -1;
+          html += '<div class="cs-item' + (isSel ? ' selected' : '') + '" data-cs-toggle="' + escapeHtml(p.id) + '">' +
+            '<span class="cs-badge">' + (isSel ? (orderIdx + 1) : '') + '</span>' +
+            (p.no !== '' ? '<span class="jersey">' + escapeHtml(p.no) + '</span>' : '') +
+            '<span style="flex:1; font-weight:700; font-size:13.5px; color:var(--text);">' + escapeHtml(p.name) + '</span>' +
+            (p.pos ? '<span style="font-size:10.5px; color:var(--muted);">' + escapeHtml(p.pos) + '</span>' : '') +
+          '</div>';
+        }
+        listEl.innerHTML = html || '<div style="color:var(--muted); font-size:13px;">Kadroda oyuncu yok.</div>';
+      }
+
+      function renderCardScoreModal() {
+        if (!activeScorePlayerId) return;
+        var pl = findName(state.players, activeScorePlayerId);
+        if (!pl) return;
+        var hdr = document.getElementById('cardScoreHeader');
+        var listEl = document.getElementById('cardScoreCriteriaList');
+        var total = getPlayerScore(pl.id);
+        if (hdr) {
+          hdr.innerHTML = '<div style="display:flex; align-items:center; gap:6px; min-width:0;">' +
+            (pl.no !== '' ? '<span class="jersey">' + escapeHtml(pl.no) + '</span>' : '') +
+            '<strong style="font-size:15px; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + escapeHtml(pl.name) + '</strong>' +
+            '</div>' +
+            '<span class="card-score-badge' + (total > 0 ? ' pos' : (total < 0 ? ' neg' : '')) + '">Puan: ' + total + '</span>';
+        }
+        if (listEl) {
+          var html = '';
+          for (var i = 0; i < state.criteria.length; i++) {
+            var cr = state.criteria[i];
+            var v = getCount(pl.id, cr.id);
+            html += '<div class="cscore-row">' +
+              '<span class="cscore-name">' + escapeHtml(cr.name) + '</span>' +
+              '<div class="cscore-btns">' +
+                '<button type="button" class="cscore-minus" data-cscore-act="dec" data-c="' + escapeHtml(cr.id) + '">−</button>' +
+                '<button type="button" class="cscore-plus' + (cr.negative ? ' neg' : '') + '" data-cscore-act="inc" data-c="' + escapeHtml(cr.id) + '">' + v + '</button>' +
+              '</div></div>';
+          }
+          listEl.innerHTML = html;
+        }
+      }
+
+      document.getElementById('contentArea').addEventListener('click', function (e) {
+        var modeBtn = e.target.closest('[data-card-mode]');
+        if (modeBtn) {
+          state.cardMode = modeBtn.getAttribute('data-card-mode');
+          saveState();
+          render();
+          return;
+        }
+        var openSelBtn = e.target.closest('[data-open-card-select]');
+        if (openSelBtn) {
+          renderCardSelectModal();
+          openModal('cardSelectModal');
+          return;
+        }
+        var cCard = e.target.closest('[data-card-score-pid]');
+        if (cCard) {
+          activeScorePlayerId = cCard.getAttribute('data-card-score-pid');
+          renderCardScoreModal();
+          openModal('cardScoreModal');
+          return;
+        }
+      });
+
+      document.getElementById('cardSelectList').addEventListener('click', function (e) {
+        var item = e.target.closest('[data-cs-toggle]');
+        if (!item) return;
+        var pid = item.getAttribute('data-cs-toggle');
+        if (!Array.isArray(state.cardSelectedIds)) state.cardSelectedIds = [];
+        var idx = state.cardSelectedIds.indexOf(pid);
+        if (idx === -1) {
+          state.cardSelectedIds.push(pid);
+        } else {
+          state.cardSelectedIds.splice(idx, 1);
+        }
+        saveState();
+        renderCardSelectModal();
+      });
+
+      document.getElementById('cardSelectAllBtn').addEventListener('click', function () {
+        state.cardSelectedIds = state.players.map(function (p) { return p.id; });
+        saveState();
+        renderCardSelectModal();
+      });
+
+      document.getElementById('cardClearAllBtn').addEventListener('click', function () {
+        state.cardSelectedIds = [];
+        saveState();
+        renderCardSelectModal();
+      });
+
+      document.getElementById('cardSelectApplyBtn').addEventListener('click', function () {
+        state.cardMode = state.cardSelectedIds.length ? 'custom' : 'ilk12';
+        saveState();
+        closeModal('cardSelectModal');
+        render();
+      });
+
+      document.getElementById('cardScoreCriteriaList').addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-cscore-act]');
+        if (!btn || !activeScorePlayerId) return;
+        var cid = btn.getAttribute('data-c');
+        var act = btn.getAttribute('data-cscore-act');
+        updateStat(activeScorePlayerId, cid, act === 'inc' ? 1 : -1);
+        renderCardScoreModal();
+        render();
+      });
+
     })();
   </script>
 <script>
