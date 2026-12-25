@@ -2882,7 +2882,7 @@
           key: 'savedMatches', label: 'Müsabaka Analizi Geçmişi', backView: 'table',
           saveMsg: 'Maç geçmişe kaydedildi',
           saveTitle: 'Maçı Kaydet',
-          saveBody: 'Mevcut maç (<strong id="saveResetMatchName" style="color:var(--text);"></strong>) tüm oyuncu istatistikleriyle birlikte <strong>Müsabaka Analizi Geçmişi</strong> sekmesine kaydedilecektir. Tablodaki sayılar sıfırlanmaz.',
+          saveBody: 'Mevcut maç (<strong id="saveResetMatchName" style="color:var(--text);"></strong>) seçili oyuncular (İlk 12 veya özel Seçim listeniz) ve puan girilmiş diğer tüm oyuncularla birlikte <strong>Müsabaka Analizi Geçmişi</strong> sekmesine kaydedilecektir. Tablodaki sayılar sıfırlanmaz.',
           saveBtn: 'Kaydet',
           resetTitle: 'Maç Verilerini Sıfırla',
           resetBody: 'Oyuncu listeniz ve kriterleriniz korunur; yalnızca <strong>Müsabaka Analizi</strong> sayıları ve maç süresi sıfırlanır. Devam etmek istiyor musunuz?',
@@ -4061,7 +4061,7 @@
         var meta = getHistoryScopeMeta(activeHistoryScope);
         var histList = getCurrentHistoryList(activeHistoryScope);
         var scopeHeader = '<div class="history-detail-bar" style="margin-bottom:4px;">' +
-          '<div class="history-title">' + escapeHtml(meta.label) + ' (' + histList.length + ') <span style="font-size:10px; color:var(--muted); font-weight:500;">v24</span></div>' +
+          '<div class="history-title">' + escapeHtml(meta.label) + ' (' + histList.length + ') <span style="font-size:10px; color:var(--muted); font-weight:500;">v25</span></div>' +
           '<button class="btn" style="padding:5px 10px; font-size:12px;" type="button" data-hist-back="' + meta.backView + '">← Sayfaya Dön</button>' +
           '</div>';
         if (!histList.length) {
@@ -5175,7 +5175,37 @@
           String(now.getHours()).padStart(2, '0') + ':' +
           String(now.getMinutes()).padStart(2, '0');
         var rows = [];
-        var actPlayers = getActivePlayers();
+        var actPlayers = (function () {
+          var list = [];
+          var seen = {};
+          function addP(pl) {
+            if (pl && !seen[pl.id]) {
+              seen[pl.id] = true;
+              list.push(pl);
+            }
+          }
+          if (state.cardMode === 'custom' && Array.isArray(state.cardSelectedIds) && state.cardSelectedIds.length > 0) {
+            for (var ci = 0; ci < state.cardSelectedIds.length; ci++) {
+              var cid = state.cardSelectedIds[ci];
+              for (var pi = 0; pi < state.players.length; pi++) {
+                if (state.players[pi].id === cid) { addP(state.players[pi]); break; }
+              }
+            }
+          } else {
+            var base = getActivePlayers();
+            for (var bi = 0; bi < base.length; bi++) addP(base[bi]);
+          }
+          for (var si = 0; si < state.players.length; si++) {
+            var sp = state.players[si];
+            if (seen[sp.id]) continue;
+            var hasStat = false;
+            for (var ki = 0; ki < state.criteria.length; ki++) {
+              if (getCount(sp.id, state.criteria[ki].id) !== 0) { hasStat = true; break; }
+            }
+            if (hasStat) addP(sp);
+          }
+          return list.length ? list : state.players.slice();
+        })();
         for (var p = 0; p < actPlayers.length; p++) {
           var pl = actPlayers[p];
           var vals = [];
