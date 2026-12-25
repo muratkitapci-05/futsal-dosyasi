@@ -1360,6 +1360,28 @@
       color: #fbbf24;
     }
 
+    .kadro-edit-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 6px;
+      width: 24px;
+      height: 24px;
+      font-size: 12px;
+      line-height: 1;
+      cursor: pointer;
+      flex-shrink: 0;
+      margin-left: auto;
+      padding: 0;
+    }
+    .kadro-edit-btn:hover, .kadro-edit-btn:active {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
     .kadro-tick-btn.izin {
       background: rgba(56, 189, 248, 0.18);
       border-color: rgba(56, 189, 248, 0.6);
@@ -2107,6 +2129,56 @@
       <div class="modal-foot">
         <button class="btn" type="button" data-close="promoteConfirmModal">Vazgeç</button>
         <button id="confirmPromoteBtn" class="btn btn-primary" type="button">Evet, Terfi Ettir</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="editPlayerModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="editPlayerModalTitle">
+    <div class="modal" style="max-width:420px;">
+      <div class="modal-head">
+        <span id="editPlayerModalTitle">Oyuncu Bilgilerini Düzenle</span>
+        <button class="btn-icon" type="button" data-close="editPlayerModal" aria-label="Kapat">✕</button>
+      </div>
+      <div class="modal-body" style="display:flex; flex-direction:column; gap:10px;">
+        <div class="field">
+          <label for="editPlayerNameInput">Ad Soyad</label>
+          <input id="editPlayerNameInput" class="input" type="text" placeholder="Örn: Ahmet Mehmet Yılmaz" />
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 90px; gap:8px;">
+          <div class="field">
+            <label for="editPlayerPosSelect">Mevki</label>
+            <select id="editPlayerPosSelect" class="input">
+              <option value="">Seçilmedi</option>
+              <option value="KALECİ">KALECİ</option>
+              <option value="SAVUNMA">SAVUNMA</option>
+              <option value="KANAT">KANAT</option>
+              <option value="PİVOT">PİVOT</option>
+              <option value="HÜCUM (Eski)">HÜCUM (Eski)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="editPlayerNoInput">Forma No</label>
+            <input id="editPlayerNoInput" class="input" type="number" min="0" max="99" placeholder="No" />
+          </div>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 78px 86px; gap:8px;">
+          <div class="field">
+            <label for="editPlayerTcInput">T.C.</label>
+            <input id="editPlayerTcInput" class="input" type="text" inputmode="numeric" maxlength="11" placeholder="T.C." />
+          </div>
+          <div class="field">
+            <label for="editPlayerSinifInput">Sınıf</label>
+            <input id="editPlayerSinifInput" class="input" type="text" placeholder="Sınıf" />
+          </div>
+          <div class="field">
+            <label for="editPlayerNumaraInput">Numara</label>
+            <input id="editPlayerNumaraInput" class="input" type="text" inputmode="numeric" placeholder="Numara" />
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" type="button" data-close="editPlayerModal">Vazgeç</button>
+        <button id="saveEditPlayerBtn" class="btn btn-primary" type="button">Kaydet</button>
       </div>
     </div>
   </div>
@@ -3961,9 +4033,11 @@
             html += '<tr class="' + rowCls + '">' +
               '<td class="col-player"><div class="player-cell">' +
               '<span class="seq-num">' + (i + 1) + '.</span>' +
-              '<div class="player-info"><span class="player-name">' + escapeHtml(pl.name) + '</span>' +
+              '<div class="player-info" style="cursor:pointer; flex:1; min-width:0;" data-edit-player="' + escapeHtml(pl.id) + '" title="İsmi ve bilgileri düzenle"><span class="player-name">' + escapeHtml(pl.name) + '</span>' +
               (pl.pos ? '<span class="player-pos">' + escapeHtml(pl.pos) + '</span>' : '') +
-              '</div></div></td>' +
+              '</div>' +
+              '<button class="kadro-edit-btn" type="button" data-edit-player="' + escapeHtml(pl.id) + '" title="Oyuncu düzenle" aria-label="Oyuncu düzenle">✏️</button>' +
+              '</div></td>' +
               '<td class="stat-cell"><button class="' + tickCls + '" type="button" data-squad-toggle="' + escapeHtml(pl.id) + '">' + tickLabel + '</button></td>' +
               '<td class="stat-cell"><input class="jersey-input" type="number" min="0" max="99" placeholder="No" value="' + escapeHtml(pl.no || '') + '" data-jersey-id="' + escapeHtml(pl.id) + '" aria-label="Forma No" /></td>' +
               '<td class="stat-cell"><input class="kadro-input" style="width:112px;" type="text" inputmode="numeric" maxlength="11" placeholder="T.C." value="' + escapeHtml(pl.tc || '') + '" data-kadro-field="tc" data-pid="' + escapeHtml(pl.id) + '" aria-label="T.C." /></td>' +
@@ -3987,7 +4061,7 @@
         var meta = getHistoryScopeMeta(activeHistoryScope);
         var histList = getCurrentHistoryList(activeHistoryScope);
         var scopeHeader = '<div class="history-detail-bar" style="margin-bottom:4px;">' +
-          '<div class="history-title">' + escapeHtml(meta.label) + ' (' + histList.length + ') <span style="font-size:10px; color:var(--muted); font-weight:500;">v23</span></div>' +
+          '<div class="history-title">' + escapeHtml(meta.label) + ' (' + histList.length + ') <span style="font-size:10px; color:var(--muted); font-weight:500;">v24</span></div>' +
           '<button class="btn" style="padding:5px 10px; font-size:12px;" type="button" data-hist-back="' + meta.backView + '">← Sayfaya Dön</button>' +
           '</div>';
         if (!histList.length) {
@@ -4164,6 +4238,32 @@
           return;
         }
         if (e.target.closest('[data-jersey-id]')) {
+          return;
+        }
+        var editPlayerEl = e.target.closest('[data-edit-player]');
+        if (editPlayerEl) {
+          var epid = editPlayerEl.getAttribute('data-edit-player');
+          var epl = null;
+          for (var ei = 0; ei < state.players.length; ei++) {
+            if (state.players[ei].id === epid) { epl = state.players[ei]; break; }
+          }
+          if (epl) {
+            window._editingPlayerId = epid;
+            var nIn = document.getElementById('editPlayerNameInput');
+            var pSel = document.getElementById('editPlayerPosSelect');
+            var noIn = document.getElementById('editPlayerNoInput');
+            var tcIn = document.getElementById('editPlayerTcInput');
+            var snIn = document.getElementById('editPlayerSinifInput');
+            var nmIn = document.getElementById('editPlayerNumaraInput');
+            if (nIn) nIn.value = epl.name || '';
+            if (pSel) pSel.value = epl.pos || '';
+            if (noIn) noIn.value = epl.no || '';
+            if (tcIn) tcIn.value = epl.tc || '';
+            if (snIn) snIn.value = epl.sinif || '';
+            if (nmIn) nmIn.value = epl.numara || '';
+            openModal('editPlayerModal');
+            if (nIn) setTimeout(function() { nIn.focus(); nIn.select(); }, 50);
+          }
           return;
         }
         var squadRow = e.target.closest('[data-squad-toggle]');
@@ -5485,6 +5585,42 @@
         openModal('promoteConfirmModal');
       }
 
+      var saveEditPlayerBtn = document.getElementById('saveEditPlayerBtn');
+      if (saveEditPlayerBtn) {
+        saveEditPlayerBtn.addEventListener('click', function() {
+          var epid = window._editingPlayerId;
+          if (!epid) return;
+          var target = null;
+          for (var ei = 0; ei < state.players.length; ei++) {
+            if (state.players[ei].id === epid) { target = state.players[ei]; break; }
+          }
+          if (!target) return;
+          var newName = (document.getElementById('editPlayerNameInput').value || '').trim();
+          if (!newName) {
+            showToast('Oyuncu adı boş bırakılamaz');
+            return;
+          }
+          target.name = newName;
+          target.pos = document.getElementById('editPlayerPosSelect').value || '';
+          target.no = (document.getElementById('editPlayerNoInput').value || '').trim();
+          target.tc = (document.getElementById('editPlayerTcInput').value || '').trim();
+          target.sinif = (document.getElementById('editPlayerSinifInput').value || '').trim();
+          target.numara = (document.getElementById('editPlayerNumaraInput').value || '').trim();
+          saveState();
+          closeModal('editPlayerModal');
+          render();
+          showToast('Oyuncu bilgileri güncellendi');
+        });
+      }
+      var editNameKey = document.getElementById('editPlayerNameInput');
+      if (editNameKey) {
+        editNameKey.addEventListener('keydown', function(ev) {
+          if (ev.key === 'Enter' && saveEditPlayerBtn) {
+            ev.preventDefault();
+            saveEditPlayerBtn.click();
+          }
+        });
+      }
       document.getElementById('confirmPromoteBtn').addEventListener('click', function () {
         if (!pendingPromotePid) return;
         var pid = pendingPromotePid;
