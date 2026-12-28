@@ -1734,19 +1734,20 @@
     .cards-mode-bar {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 4px;
-      padding: 2px 3px;
+      gap: 3px;
+      padding: 2px;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 8px;
     }
     .cards-mode-btn {
       border: 1px solid transparent;
       background: transparent;
       color: var(--muted);
-      border-radius: 7px;
-      padding: 7px 10px;
-      font-size: 13px;
+      border-radius: 6px;
+      padding: 3px 6px;
+      font-size: 11px;
+      line-height: 1.2;
       font-weight: 800;
       cursor: pointer;
     }
@@ -1762,17 +1763,17 @@
     .cards-compact-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 4px;
+      gap: 3px;
     }
     .compact-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-left: 3.5px solid #38bdf8;
-      border-radius: 10px;
-      padding: 6px 7px;
+      border-left: 3px solid #38bdf8;
+      border-radius: 8px;
+      padding: 4px 5px;
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 3px;
       cursor: pointer;
       user-select: none;
       transition: transform 0.08s ease, border-color 0.12s ease;
@@ -1793,7 +1794,8 @@
       min-width: 0;
     }
     .cc-name {
-      font-size: 12px;
+      font-size: 11px;
+      line-height: 1.15;
       font-weight: 800;
       color: var(--text);
       white-space: nowrap;
@@ -1815,13 +1817,13 @@
     .cc-stats-grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 3px;
+      gap: 2px;
     }
     .cc-stat {
       background: rgba(15, 23, 42, 0.72);
       border: 1px solid rgba(51, 65, 85, 0.6);
-      border-radius: 5px;
-      padding: 2px 2px;
+      border-radius: 4px;
+      padding: 1px 1px;
       text-align: center;
       line-height: 1.15;
     }
@@ -4065,7 +4067,7 @@
         var meta = getHistoryScopeMeta(activeHistoryScope);
         var histList = getCurrentHistoryList(activeHistoryScope);
         var scopeHeader = '<div class="history-detail-bar" style="margin-bottom:4px;">' +
-          '<div class="history-title">' + escapeHtml(meta.label) + ' (' + histList.length + ') <span style="font-size:10px; color:var(--muted); font-weight:500;">v26</span></div>' +
+          '<div class="history-title">' + escapeHtml(meta.label) + ' (' + histList.length + ') <span style="font-size:10px; color:var(--muted); font-weight:500;">v27</span></div>' +
           '<button class="btn" style="padding:5px 10px; font-size:12px;" type="button" data-hist-back="' + meta.backView + '">← Sayfaya Dön</button>' +
           '</div>';
         if (!histList.length) {
