@@ -1728,14 +1728,14 @@
     .cards-shell {
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      padding: 2px 0 8px;
+      gap: 4px;
+      padding: 2px 0 4px;
     }
     .cards-mode-bar {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      padding: 4px;
+      gap: 4px;
+      padding: 2px 3px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 10px;
@@ -1762,7 +1762,7 @@
     .cards-compact-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 6px;
+      gap: 4px;
     }
     .compact-card {
       background: var(--surface);
@@ -3038,6 +3038,10 @@
         histBtn.classList.toggle('active', root.viewMode === 'history');
         histBtn.style.display = root.viewMode === 'history' ? 'none' : '';
         histBtn.textContent = 'Geçmiş (' + getCurrentHistoryList(activeHistoryScope).length + ')';
+        var perfBarEl = document.querySelector('.perf-bar');
+        if (perfBarEl) {
+          perfBarEl.style.display = (root.viewMode === 'cards') ? 'none' : '';
+        }
         var perfBtn = document.getElementById('viewPerfBtn');
         perfBtn.classList.toggle('active', root.viewMode === 'perf');
         perfBtn.style.display = root.viewMode === 'perf' ? 'none' : '';
@@ -4061,7 +4065,7 @@
         var meta = getHistoryScopeMeta(activeHistoryScope);
         var histList = getCurrentHistoryList(activeHistoryScope);
         var scopeHeader = '<div class="history-detail-bar" style="margin-bottom:4px;">' +
-          '<div class="history-title">' + escapeHtml(meta.label) + ' (' + histList.length + ') <span style="font-size:10px; color:var(--muted); font-weight:500;">v25</span></div>' +
+          '<div class="history-title">' + escapeHtml(meta.label) + ' (' + histList.length + ') <span style="font-size:10px; color:var(--muted); font-weight:500;">v26</span></div>' +
           '<button class="btn" style="padding:5px 10px; font-size:12px;" type="button" data-hist-back="' + meta.backView + '">← Sayfaya Dön</button>' +
           '</div>';
         if (!histList.length) {

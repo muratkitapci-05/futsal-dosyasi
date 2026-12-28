@@ -1,4 +1,4 @@
-const CACHE_NAME = 'futsal-dosyasi-v25';
+const CACHE_NAME = 'futsal-dosyasi-v26';
 const ASSETS = [
   './',
   './index.html',
