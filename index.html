@@ -1782,6 +1782,102 @@
     .cards-compact-grid.density-2 .compact-card { padding: 16px 12px; gap: 12px; border-radius: 13px; }
     .cards-compact-grid.density-2 .cc-name { font-size: 15px; }
     .cards-compact-grid.density-2 .cc-stat { padding: 10px 4px; border-radius: 8px; }
+    /* Full-screen 6-player direct inline scoring mode */
+    .cards-shell.inline-6-mode {
+      height: calc(100dvh - 118px);
+      min-height: 460px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding: 2px 0 4px;
+    }
+    .cards-compact-grid.inline-6-mode {
+      flex: 1;
+      min-height: 0;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .inline-6-mode .compact-card {
+      height: 100%;
+      padding: 6px 6px;
+      gap: 5px;
+      border-radius: 10px;
+      cursor: default;
+    }
+    .inline-6-mode .cc-name {
+      font-size: 12.5px;
+    }
+    .inline-6-mode .cc-stats-grid {
+      flex: 1;
+      min-height: 0;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: repeat(4, minmax(0, 1fr));
+      gap: 4px;
+    }
+    .inline-6-mode .cc-stat-inline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 4px;
+      gap: 2px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(51, 65, 85, 0.85);
+      border-radius: 7px;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .inline-6-mode .cc-stat-inline:active {
+      background: rgba(16, 185, 129, 0.22);
+      border-color: var(--accent);
+    }
+    .inline-6-mode .cc-stat-inline.cc-neg {
+      border-color: rgba(248, 113, 113, 0.7);
+      background: rgba(127, 29, 29, 0.35);
+    }
+    .inline-6-mode .cc-stat-inline.cc-puan {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(16, 185, 129, 0.55);
+      cursor: default;
+      justify-content: center;
+      flex-direction: column;
+    }
+    .inline-6-mode .csi-lbl {
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+      min-width: 0;
+    }
+    .inline-6-mode .csi-minus {
+      width: 20px;
+      height: 20px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(30, 41, 59, 0.9);
+      color: #cbd5e1;
+      border-radius: 5px;
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .inline-6-mode .csi-val {
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--text);
+      min-width: 14px;
+      text-align: center;
+      flex-shrink: 0;
+    }
     .compact-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -3256,16 +3352,17 @@
           var cardPlayers = isCustomMode
             ? getCardCustomPlayers()
             : activePlayers;
-          var cardsHtml = '<div class="cards-shell">' +
+          var isInline6 = isCustomMode && cardPlayers.length === 6;
+          var cardsHtml = '<div class="cards-shell' + (isInline6 ? ' inline-6-mode' : '') + '">' +
             '<div class="cards-mode-bar">' +
-              '<button type="button" class="cards-mode-btn' + (!isCustomMode ? ' active' : '') + '" data-card-mode="ilk12">İlk 12</button>' +
+              '<button type="button" class="cards-mode-btn' + (!isCustomMode ? ' active' : '') + '" data-card-mode="ilk12">Takım (' + activePlayers.length + ')</button>' +
               '<button type="button" class="cards-mode-btn' + (isCustomMode ? ' active-custom' : '') + '" data-open-card-select="1">Seçim (' + selIds.length + ')</button>' +
             '</div>';
           if (!cardPlayers.length) {
             cardsHtml += '<div class="empty-state"><p style="margin:0 0 10px;">Henüz kart oyuncusu seçilmedi.</p><button class="btn btn-primary" type="button" data-open-card-select="1">Oyuncu Seç</button></div>';
           } else {
             var _cRows = Math.ceil(cardPlayers.length / 2);
-            var _dCls = _cRows >= 6 ? 'density-6' : (_cRows === 5 ? 'density-5' : (_cRows === 4 ? 'density-4' : (_cRows === 3 ? 'density-3' : 'density-2')));
+            var _dCls = isInline6 ? 'inline-6-mode' : (_cRows >= 6 ? 'density-6' : (_cRows === 5 ? 'density-5' : (_cRows === 4 ? 'density-4' : (_cRows === 3 ? 'density-3' : 'density-2'))));
             cardsHtml += '<div class="cards-compact-grid ' + _dCls + '">';
             for (var i = 0; i < cardPlayers.length; i++) {
               var player = cardPlayers[i];
@@ -3275,27 +3372,52 @@
               var dotCls = isCStarter ? 'starter' : (isCSub ? 'sub' : 'extra');
               var dotTxt = isCStarter ? 'İLK 5' : (isCSub ? 'YDK' : 'EK');
               var cScore = getPlayerScore(player.id);
-              cardsHtml += '<div class="compact-card ' + ccRoleCls + '" data-card-score-pid="' + escapeHtml(player.id) + '">' +
-                '<div class="cc-head">' +
-                  '<span class="seq-num" style="font-size:10px; min-width:14px;">' + (i + 1) + '.</span>' +
-                  (player.no !== '' ? '<span class="jersey" style="font-size:10px; padding:1px 4px;">' + escapeHtml(player.no) + '</span>' : '') +
-                  '<span class="cc-name">' + escapeHtml(player.name) + '</span>' +
-                  '<span class="cc-role-dot ' + dotCls + '">' + dotTxt + '</span>' +
-                '</div>' +
-                '<div class="cc-stats-grid">';
-              for (var j = 0; j < state.criteria.length; j++) {
-                var crit = state.criteria[j];
-                var v = getCount(player.id, crit.id);
-                var negCls = (crit.negative && v > 0) ? ' cc-neg' : '';
-                cardsHtml += '<div class="cc-stat' + negCls + '">' +
-                  '<span class="cc-lbl">' + escapeHtml(shortCritLabel(crit.name)) + '</span>' +
-                  '<span class="cc-val">' + v + '</span>' +
-                '</div>';
+              if (isInline6) {
+                cardsHtml += '<div class="compact-card ' + ccRoleCls + '">' +
+                  '<div class="cc-head">' +
+                    '<span class="seq-num" style="font-size:10px; min-width:14px;">' + (i + 1) + '.</span>' +
+                    (player.no !== '' ? '<span class="jersey" style="font-size:10px; padding:1px 4px;">' + escapeHtml(player.no) + '</span>' : '') +
+                    '<span class="cc-name">' + escapeHtml(player.name) + '</span>' +
+                    '<span class="cc-role-dot ' + dotCls + '">' + dotTxt + '</span>' +
+                  '</div>' +
+                  '<div class="cc-stats-grid">';
+                for (var j = 0; j < state.criteria.length; j++) {
+                  var crit = state.criteria[j];
+                  var v = getCount(player.id, crit.id);
+                  var negCls = (crit.negative && v > 0) ? ' cc-neg' : '';
+                  cardsHtml += '<div class="cc-stat-inline' + negCls + '" data-inline-plus="1" data-pid="' + escapeHtml(player.id) + '" data-cid="' + escapeHtml(crit.id) + '">' +
+                    '<span class="csi-lbl">' + escapeHtml(shortCritLabel(crit.name)) + '</span>' +
+                    '<button type="button" class="csi-minus" data-inline-minus="1" data-pid="' + escapeHtml(player.id) + '" data-cid="' + escapeHtml(crit.id) + '" aria-label="Azalt">−</button>' +
+                    '<span class="csi-val">' + v + '</span>' +
+                  '</div>';
+                }
+                cardsHtml += '<div class="cc-stat-inline cc-puan">' +
+                  '<span class="csi-lbl" style="flex:none;">Puan</span>' +
+                  '<span class="csi-val" style="color:var(--accent); font-size:15px;">' + cScore + '</span>' +
+                '</div></div></div>';
+              } else {
+                cardsHtml += '<div class="compact-card ' + ccRoleCls + '" data-card-score-pid="' + escapeHtml(player.id) + '">' +
+                  '<div class="cc-head">' +
+                    '<span class="seq-num" style="font-size:10px; min-width:14px;">' + (i + 1) + '.</span>' +
+                    (player.no !== '' ? '<span class="jersey" style="font-size:10px; padding:1px 4px;">' + escapeHtml(player.no) + '</span>' : '') +
+                    '<span class="cc-name">' + escapeHtml(player.name) + '</span>' +
+                    '<span class="cc-role-dot ' + dotCls + '">' + dotTxt + '</span>' +
+                  '</div>' +
+                  '<div class="cc-stats-grid">';
+                for (var j = 0; j < state.criteria.length; j++) {
+                  var crit = state.criteria[j];
+                  var v = getCount(player.id, crit.id);
+                  var negCls = (crit.negative && v > 0) ? ' cc-neg' : '';
+                  cardsHtml += '<div class="cc-stat' + negCls + '">' +
+                    '<span class="cc-lbl">' + escapeHtml(shortCritLabel(crit.name)) + '</span>' +
+                    '<span class="cc-val">' + v + '</span>' +
+                  '</div>';
+                }
+                cardsHtml += '<div class="cc-stat cc-puan">' +
+                  '<span class="cc-lbl">Puan</span>' +
+                  '<span class="cc-val">' + cScore + '</span>' +
+                '</div></div></div>';
               }
-              cardsHtml += '<div class="cc-stat cc-puan">' +
-                '<span class="cc-lbl">Puan</span>' +
-                '<span class="cc-val">' + cScore + '</span>' +
-              '</div></div></div>';
             }
             cardsHtml += '</div>';
           }
@@ -4086,7 +4208,7 @@
         var meta = getHistoryScopeMeta(activeHistoryScope);
         var histList = getCurrentHistoryList(activeHistoryScope);
         var scopeHeader = '<div class="history-detail-bar" style="margin-bottom:4px;">' +
-          '<div class="history-title">' + escapeHtml(meta.label) + ' (' + histList.length + ') <span style="font-size:10px; color:var(--muted); font-weight:500;">v28</span></div>' +
+          '<div class="history-title">' + escapeHtml(meta.label) + ' (' + histList.length + ') <span style="font-size:10px; color:var(--muted); font-weight:500;">v29</span></div>' +
           '<button class="btn" style="padding:5px 10px; font-size:12px;" type="button" data-hist-back="' + meta.backView + '">← Sayfaya Dön</button>' +
           '</div>';
         if (!histList.length) {
@@ -5927,6 +6049,17 @@
         if (openSelBtn) {
           renderCardSelectModal();
           openModal('cardSelectModal');
+          return;
+        }
+        var inlineMinusEl = e.target.closest('[data-inline-minus]');
+        if (inlineMinusEl) {
+          e.stopPropagation();
+          updateStat(inlineMinusEl.getAttribute('data-pid'), inlineMinusEl.getAttribute('data-cid'), -1);
+          return;
+        }
+        var inlinePlusEl = e.target.closest('[data-inline-plus]');
+        if (inlinePlusEl) {
+          updateStat(inlinePlusEl.getAttribute('data-pid'), inlinePlusEl.getAttribute('data-cid'), 1);
           return;
         }
         var cCard = e.target.closest('[data-card-score-pid]');
