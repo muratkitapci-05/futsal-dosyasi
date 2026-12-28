@@ -1765,6 +1765,23 @@
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 3px;
     }
+    .cards-compact-grid.density-6 { gap: 3px; }
+    .cards-compact-grid.density-5 { gap: 5px; }
+    .cards-compact-grid.density-5 .compact-card { padding: 7px 7px; gap: 5px; border-radius: 10px; }
+    .cards-compact-grid.density-5 .cc-name { font-size: 12px; }
+    .cards-compact-grid.density-5 .cc-stat { padding: 3px 2px; border-radius: 5px; }
+    .cards-compact-grid.density-4 { gap: 6px; }
+    .cards-compact-grid.density-4 .compact-card { padding: 10px 8px; gap: 7px; border-radius: 11px; }
+    .cards-compact-grid.density-4 .cc-name { font-size: 13px; }
+    .cards-compact-grid.density-4 .cc-stat { padding: 5px 2px; border-radius: 6px; }
+    .cards-compact-grid.density-3 { gap: 8px; }
+    .cards-compact-grid.density-3 .compact-card { padding: 14px 10px; gap: 10px; border-radius: 12px; }
+    .cards-compact-grid.density-3 .cc-name { font-size: 14px; }
+    .cards-compact-grid.density-3 .cc-stat { padding: 8px 3px; border-radius: 7px; }
+    .cards-compact-grid.density-2 { gap: 10px; }
+    .cards-compact-grid.density-2 .compact-card { padding: 16px 12px; gap: 12px; border-radius: 13px; }
+    .cards-compact-grid.density-2 .cc-name { font-size: 15px; }
+    .cards-compact-grid.density-2 .cc-stat { padding: 10px 4px; border-radius: 8px; }
     .compact-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -3247,7 +3264,9 @@
           if (!cardPlayers.length) {
             cardsHtml += '<div class="empty-state"><p style="margin:0 0 10px;">Henüz kart oyuncusu seçilmedi.</p><button class="btn btn-primary" type="button" data-open-card-select="1">Oyuncu Seç</button></div>';
           } else {
-            cardsHtml += '<div class="cards-compact-grid">';
+            var _cRows = Math.ceil(cardPlayers.length / 2);
+            var _dCls = _cRows >= 6 ? 'density-6' : (_cRows === 5 ? 'density-5' : (_cRows === 4 ? 'density-4' : (_cRows === 3 ? 'density-3' : 'density-2')));
+            cardsHtml += '<div class="cards-compact-grid ' + _dCls + '">';
             for (var i = 0; i < cardPlayers.length; i++) {
               var player = cardPlayers[i];
               var isCStarter = player.role === 'starter';
@@ -4067,7 +4086,7 @@
         var meta = getHistoryScopeMeta(activeHistoryScope);
         var histList = getCurrentHistoryList(activeHistoryScope);
         var scopeHeader = '<div class="history-detail-bar" style="margin-bottom:4px;">' +
-          '<div class="history-title">' + escapeHtml(meta.label) + ' (' + histList.length + ') <span style="font-size:10px; color:var(--muted); font-weight:500;">v27</span></div>' +
+          '<div class="history-title">' + escapeHtml(meta.label) + ' (' + histList.length + ') <span style="font-size:10px; color:var(--muted); font-weight:500;">v28</span></div>' +
           '<button class="btn" style="padding:5px 10px; font-size:12px;" type="button" data-hist-back="' + meta.backView + '">← Sayfaya Dön</button>' +
           '</div>';
         if (!histList.length) {
