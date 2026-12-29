@@ -1782,8 +1782,9 @@
     .cards-compact-grid.density-2 .compact-card { padding: 16px 12px; gap: 12px; border-radius: 13px; }
     .cards-compact-grid.density-2 .cc-name { font-size: 15px; }
     .cards-compact-grid.density-2 .cc-stat { padding: 10px 4px; border-radius: 8px; }
-    /* Full-screen 6-player direct inline scoring mode */
-    .cards-shell.inline-6-mode {
+    /* Full-screen 1-6 player direct inline scoring mode & 7-12 fit mode */
+    .cards-shell.inline-6-mode,
+    .cards-shell.grid-fit-mode {
       height: calc(100dvh - 118px);
       min-height: 460px;
       display: flex;
@@ -1791,12 +1792,41 @@
       gap: 5px;
       padding: 2px 0 4px;
     }
-    .cards-compact-grid.inline-6-mode {
+    .cards-compact-grid.inline-6-mode,
+    .cards-compact-grid.grid-fit-mode {
       flex: 1;
       min-height: 0;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      grid-template-rows: repeat(3, minmax(0, 1fr));
       gap: 6px;
+    }
+    .cards-compact-grid.inline-rows-1 {
+      grid-template-columns: 1fr;
+      grid-template-rows: 1fr;
+    }
+    .cards-compact-grid.inline-rows-2-stack {
+      grid-template-columns: 1fr;
+      grid-template-rows: repeat(2, minmax(0, 1fr));
+    }
+    .cards-compact-grid.inline-rows-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: repeat(2, minmax(0, 1fr));
+    }
+    .cards-compact-grid.inline-rows-3 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: repeat(3, minmax(0, 1fr));
+    }
+    .cards-compact-grid.fit-rows-4 {
+      grid-template-rows: repeat(4, minmax(0, 1fr));
+    }
+    .cards-compact-grid.fit-rows-5 {
+      grid-template-rows: repeat(5, minmax(0, 1fr));
+    }
+    .cards-compact-grid.fit-rows-6 {
+      grid-template-rows: repeat(6, minmax(0, 1fr));
+    }
+    .grid-fit-mode .compact-card {
+      height: 100%;
+      justify-content: space-between;
     }
     .inline-6-mode .compact-card {
       height: 100%;
@@ -3352,8 +3382,10 @@
           var cardPlayers = isCustomMode
             ? getCardCustomPlayers()
             : activePlayers;
-          var isInline6 = isCustomMode && cardPlayers.length === 6;
-          var cardsHtml = '<div class="cards-shell' + (isInline6 ? ' inline-6-mode' : '') + '">' +
+          var _pCount = cardPlayers.length;
+          var isInline6 = _pCount >= 1 && _pCount <= 6;
+          var isFitGrid = _pCount >= 7 && _pCount <= 12;
+          var cardsHtml = '<div class="cards-shell' + (isInline6 ? ' inline-6-mode' : (isFitGrid ? ' grid-fit-mode' : '')) + '">' +
             '<div class="cards-mode-bar">' +
               '<button type="button" class="cards-mode-btn' + (!isCustomMode ? ' active' : '') + '" data-card-mode="ilk12">Takım (' + activePlayers.length + ')</button>' +
               '<button type="button" class="cards-mode-btn' + (isCustomMode ? ' active-custom' : '') + '" data-open-card-select="1">Seçim (' + selIds.length + ')</button>' +
@@ -3361,8 +3393,12 @@
           if (!cardPlayers.length) {
             cardsHtml += '<div class="empty-state"><p style="margin:0 0 10px;">Henüz kart oyuncusu seçilmedi.</p><button class="btn btn-primary" type="button" data-open-card-select="1">Oyuncu Seç</button></div>';
           } else {
-            var _cRows = Math.ceil(cardPlayers.length / 2);
-            var _dCls = isInline6 ? 'inline-6-mode' : (_cRows >= 6 ? 'density-6' : (_cRows === 5 ? 'density-5' : (_cRows === 4 ? 'density-4' : (_cRows === 3 ? 'density-3' : 'density-2'))));
+            var _cRows = Math.ceil(_pCount / 2);
+            var _dCls = isInline6
+              ? ('inline-6-mode ' + (_pCount === 1 ? 'inline-rows-1' : (_pCount === 2 ? 'inline-rows-2-stack' : (_pCount <= 4 ? 'inline-rows-2' : 'inline-rows-3'))))
+              : (isFitGrid
+                ? ('grid-fit-mode ' + (_pCount <= 8 ? 'fit-rows-4' : (_pCount <= 10 ? 'fit-rows-5' : 'fit-rows-6')))
+                : 'density-6');
             cardsHtml += '<div class="cards-compact-grid ' + _dCls + '">';
             for (var i = 0; i < cardPlayers.length; i++) {
               var player = cardPlayers[i];
