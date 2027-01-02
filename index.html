@@ -2076,6 +2076,53 @@
       background: var(--danger-soft);
       color: #fca5a5;
     }
+  
+    /* Squad Drag-and-Drop Reorder (Unselected rows only) */
+    .squad-drag-handle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 30px;
+      padding: 0;
+      margin-left: -4px;
+      margin-right: 1px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      flex-shrink: 0;
+      border-radius: 6px;
+      transition: background 0.15s, color 0.15s;
+    }
+    .squad-drag-handle:active {
+      cursor: grabbing;
+      color: var(--accent);
+      background: rgba(16, 185, 129, 0.14);
+    }
+    .squad-drag-handle-spacer {
+      display: inline-block;
+      width: 18px;
+      flex-shrink: 0;
+    }
+    tr.squad-row-draggable {
+      transition: transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.15s;
+    }
+    tr.squad-row-dragging {
+      position: relative;
+      z-index: 40;
+      transition: none !important;
+      background: var(--surface-2) !important;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55), 0 0 0 1.5px var(--accent);
+      opacity: 0.96;
+    }
+    tr.squad-row-dragging td {
+      background: var(--surface-2) !important;
+    }
+
   </style>
   <meta name="theme-color" content="#071024" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -4211,10 +4258,15 @@
             var isIzin = pl.role === 'izin';
             var tickCls = 'kadro-tick-btn' + (isStarter ? ' starter' : (isSub ? ' sub' : (isIzin ? ' izin' : '')));
             var tickLabel = isStarter ? '✓ İLK 5' : (isSub ? '✓ YEDEK' : (isIzin ? 'İZİN' : 'Seç'));
-            var rowCls = isStarter ? 'row-starter' : (isSub ? 'row-sub' : (isIzin ? 'row-izin' : ''));
+            var isUnselected = !isStarter && !isSub && !isIzin;
+            var rowCls = isStarter ? 'row-starter' : (isSub ? 'row-sub' : (isIzin ? 'row-izin' : 'squad-row-draggable'));
+            var dragHandleHtml = isUnselected
+              ? '<button type="button" class="squad-drag-handle" data-squad-drag="' + escapeHtml(pl.id) + '" title="Sıralamak için basılı tutup sürükleyin" aria-label="Sıralamak için sürükle"><svg width="14" height="18" viewBox="0 0 14 18" fill="currentColor" aria-hidden="true"><circle cx="4.5" cy="3.5" r="1.5"/><circle cx="9.5" cy="3.5" r="1.5"/><circle cx="4.5" cy="9" r="1.5"/><circle cx="9.5" cy="9" r="1.5"/><circle cx="4.5" cy="14.5" r="1.5"/><circle cx="9.5" cy="14.5" r="1.5"/></svg></button>'
+              : '<span class="squad-drag-handle-spacer" aria-hidden="true"></span>';
 
-            html += '<tr class="' + rowCls + '">' +
+            html += '<tr class="' + rowCls + '" data-squad-pid="' + escapeHtml(pl.id) + '" data-squad-unselected="' + (isUnselected ? '1' : '0') + '">' +
               '<td class="col-player"><div class="player-cell">' +
+              dragHandleHtml +
               '<span class="seq-num">' + (i + 1) + '.</span>' +
               '<div class="player-info" style="cursor:pointer; flex:1; min-width:0;" data-edit-player="' + escapeHtml(pl.id) + '" title="İsmi ve bilgileri düzenle"><span class="player-name">' + escapeHtml(pl.name) + '</span>' +
               (pl.pos ? '<span class="player-pos">' + escapeHtml(pl.pos) + '</span>' : '') +
@@ -6150,6 +6202,118 @@
         renderCardScoreModal();
         render();
       });
+
+
+      // Squad Drag-and-Drop Reorder (Only for unselected rows)
+      (function initSquadDragAndDrop() {
+        var area = document.getElementById('contentArea');
+        if (!area) return;
+        var dragging = null;
+
+        area.addEventListener('pointerdown', function (e) {
+          var handle = e.target.closest('.squad-drag-handle');
+          if (!handle || root.viewMode !== 'squad') return;
+          var row = handle.closest('tr[data-squad-unselected="1"]');
+          if (!row) return;
+          var tbody = row.parentElement;
+          if (!tbody) return;
+
+          e.preventDefault();
+          var allRows = Array.prototype.slice.call(tbody.querySelectorAll('tr[data-squad-unselected="1"]'));
+          var startIdx = allRows.indexOf(row);
+          if (startIdx === -1 || allRows.length < 2) return;
+
+          var rowRects = allRows.map(function (r) { return r.getBoundingClientRect(); });
+          var draggedHeight = rowRects[startIdx].height;
+          var startY = e.clientY;
+
+          row.classList.add('squad-row-dragging');
+          if (handle.setPointerCapture) {
+            try { handle.setPointerCapture(e.pointerId); } catch (err) {}
+          }
+
+          dragging = {
+            handle: handle,
+            pointerId: e.pointerId,
+            row: row,
+            rows: allRows,
+            rects: rowRects,
+            draggedHeight: draggedHeight,
+            startIdx: startIdx,
+            targetIdx: startIdx,
+            startY: startY,
+            pid: row.getAttribute('data-squad-pid')
+          };
+        });
+
+        window.addEventListener('pointermove', function (e) {
+          if (!dragging || e.pointerId !== dragging.pointerId) return;
+          e.preventDefault();
+          var dy = e.clientY - dragging.startY;
+          dragging.row.style.transform = 'translate3d(0, ' + dy + 'px, 0) scale(1.015)';
+
+          var draggedMid = dragging.rects[dragging.startIdx].top + dragging.draggedHeight / 2 + dy;
+          var newIdx = dragging.startIdx;
+          for (var i = 0; i < dragging.rows.length; i++) {
+            if (i === dragging.startIdx) continue;
+            var mid = dragging.rects[i].top + dragging.rects[i].height / 2;
+            if (i < dragging.startIdx && draggedMid < mid) {
+              newIdx = Math.min(newIdx, i);
+            } else if (i > dragging.startIdx && draggedMid > mid) {
+              newIdx = Math.max(newIdx, i);
+            }
+          }
+          dragging.targetIdx = newIdx;
+
+          for (var j = 0; j < dragging.rows.length; j++) {
+            if (j === dragging.startIdx) continue;
+            var r = dragging.rows[j];
+            if (dragging.startIdx < newIdx && j > dragging.startIdx && j <= newIdx) {
+              r.style.transform = 'translate3d(0, -' + dragging.draggedHeight + 'px, 0)';
+            } else if (dragging.startIdx > newIdx && j >= newIdx && j < dragging.startIdx) {
+              r.style.transform = 'translate3d(0, ' + dragging.draggedHeight + 'px, 0)';
+            } else {
+              r.style.transform = '';
+            }
+          }
+        }, { passive: false });
+
+        function endDrag(e) {
+          if (!dragging || (e && e.pointerId !== dragging.pointerId)) return;
+          var d = dragging;
+          dragging = null;
+
+          d.row.classList.remove('squad-row-dragging');
+          for (var j = 0; j < d.rows.length; j++) {
+            d.rows[j].style.transform = '';
+          }
+
+          if (d.targetIdx !== d.startIdx) {
+            var selected = [];
+            var unselected = [];
+            for (var i = 0; i < state.players.length; i++) {
+              var p = state.players[i];
+              if (p.role === 'starter' || p.role === 'sub' || p.role === 'izin') {
+                selected.push(p);
+              } else {
+                unselected.push(p);
+              }
+            }
+            var movedItem = unselected.splice(d.startIdx, 1)[0];
+            if (movedItem) {
+              unselected.splice(d.targetIdx, 0, movedItem);
+              state.players = selected.concat(unselected);
+              reorderSquadStartersFirst();
+              saveState();
+              render();
+              showToast('Sıralama güncellendi');
+            }
+          }
+        }
+
+        window.addEventListener('pointerup', endDrag);
+        window.addEventListener('pointercancel', endDrag);
+      })();
 
     })();
   </script>
